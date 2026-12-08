@@ -1,0 +1,1315 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CineBook – Book Your Experience</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<!-- QR Code library -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+<style>
+:root{--bg:#0a0e1a;--card:#131829;--card2:#1a2038;--border:rgba(255,255,255,0.08);--accent:#c026d3;--accent2:#7c3aed;--pink:#ec4899;--green:#22c55e;--yellow:#f59e0b;--red:#ef4444;--text:#e2e8f0;--muted:#64748b;--radius:16px;}
+*{margin:0;padding:0;box-sizing:border-box;}
+body{background:linear-gradient(135deg, var(--bg) 0%, #1a1f3a 100%);color:var(--text);font-family:'DM Sans',sans-serif;min-height:100vh;overflow-x:hidden;padding-bottom:70px;line-height:1.6;}
+
+/* ── NAV ── */
+nav{position:sticky;top:0;z-index:200;background:linear-gradient(135deg,#2d0f4f,#5d1f80,#8d2d6b);display:flex;align-items:center;justify-content:space-between;padding:16px 24px;box-shadow:0 8px 32px rgba(192,38,211,0.35);backdrop-filter:blur(10px);border-bottom:1px solid rgba(255,255,255,0.1);}
+.nav-left{display:flex;align-items:center;gap:12px;}
+.nav-back{background:rgba(255,255,255,0.12);border:1px solid rgba(255,255,255,0.2);color:#fff;border-radius:10px;padding:8px 14px;font-size:13px;cursor:pointer;display:none;align-items:center;gap:5px;transition:all .3s ease;backdrop-filter:blur(10px);}
+.nav-back:hover{background:rgba(192,38,211,0.3);border-color:rgba(192,38,211,0.5);transform:translateX(-3px);}
+.nav-back.show{display:flex;}
+.nav-brand{display:flex;align-items:center;gap:12px;}
+.nav-icon{width:42px;height:42px;border-radius:12px;background:linear-gradient(135deg,rgba(192,38,211,0.3),rgba(124,58,237,0.3));display:flex;align-items:center;justify-content:center;font-size:20px;box-shadow:0 4px 15px rgba(192,38,211,0.2);border:1px solid rgba(192,38,211,0.3);}
+.nav-title{font-family:'Syne',sans-serif;font-weight:800;font-size:20px;letter-spacing:0.5px;}
+.nav-sub{font-size:11px;opacity:.7;margin-top:-3px;}
+.status-pill{background:rgba(255,255,255,0.08);border:1px solid rgba(34,197,94,0.3);border-radius:50px;padding:8px 14px;display:flex;align-items:center;gap:6px;font-size:12px;backdrop-filter:blur(10px);}
+.dot{width:8px;height:8px;border-radius:50%;background:var(--green);box-shadow:0 0 12px var(--green);animation:pulse 2s infinite;}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.5}}
+
+/* ── BOTTOM NAV ── */
+.bottom-nav{position:fixed;bottom:0;left:0;right:0;z-index:200;background:rgba(15,19,32,0.85);border-top:1px solid var(--border);display:flex;height:67px;backdrop-filter:blur(20px);}
+.bnav-tab{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;cursor:pointer;color:var(--muted);font-size:10px;transition:all .3s ease;border:none;background:none;padding:0;position:relative;font-weight:500;}
+.bnav-tab:hover{color:var(--pink);}
+.bnav-tab.active{color:var(--pink);}
+.bicon{font-size:22px;transition:transform .3s ease;}
+.bnav-tab:hover .bicon{transform:scale(1.2) rotateZ(-5deg);}
+.bnav-tab.active .bicon{transform:scale(1.25);}
+.bnav-indicator{position:absolute;top:0;left:50%;transform:translateX(-50%);width:36px;height:3px;background:linear-gradient(90deg, transparent, var(--pink), transparent);border-radius:0 0 6px 6px;opacity:0;transition:opacity .3s ease;}
+.bnav-tab.active .bnav-indicator{opacity:1;}
+.badge-count{position:absolute;top:5px;right:calc(50% - 20px);background:linear-gradient(135deg, var(--pink), var(--accent2));color:#fff;border-radius:10px;padding:2px 6px;font-size:8px;font-weight:700;box-shadow:0 2px 10px rgba(236,72,153,0.5);}
+
+/* ── PAGES ── */
+.page{display:none;}.page.active{display:block;animation:fadeIn .3s ease;}
+@keyframes fadeIn{from{opacity:0}to{opacity:1}}
+
+/* ── HOME ── */
+.movies-grid{display:grid;grid-template-columns:repeat(2, 1fr);gap:18px;padding:20px;max-width:100%;margin:0 auto;}
+@media(min-width: 768px){.movies-grid{grid-template-columns:repeat(3, 1fr);gap:22px;padding:28px;}}
+@media(min-width: 1024px){.movies-grid{grid-template-columns:repeat(4, 1fr);gap:24px;padding:32px;max-width:1400px;}}
+
+.movie-card{background:var(--card);border-radius:18px;overflow:hidden;border:1px solid var(--border);cursor:pointer;transition:all .3s cubic-bezier(0.34, 1.56, 0.64, 1);box-shadow:0 8px 24px rgba(0,0,0,0.3);position:relative;}
+.movie-card:hover{transform:translateY(-8px) scale(1.02);box-shadow:0 20px 50px rgba(192,38,211,0.4);border-color:rgba(192,38,211,0.5);}
+.movie-card:active{transform:translateY(-4px);}
+
+.movie-thumb{position:relative;width:100%;height:180px;background:linear-gradient(135deg,#1e1b4b,#312e81);display:flex;align-items:center;justify-content:center;font-size:60px;overflow:hidden;}
+.movie-thumb img{width:100%;height:100%;object-fit:cover;display:block;}
+.movie-thumb::before{content:'';position:absolute;top:0;left:0;right:0;bottom:0;background:linear-gradient(180deg,transparent,rgba(0,0,0,0.4));opacity:0;transition:opacity .3s;}
+.movie-card:hover .movie-thumb::before{opacity:1;}
+
+.play-btn{position:absolute;width:52px;height:52px;border-radius:50%;background:linear-gradient(135deg,rgba(192,38,211,0.9),rgba(124,58,237,0.9));display:flex;align-items:center;justify-content:center;font-size:20px;cursor:pointer;opacity:0;transform:scale(0.8);transition:all .3s ease;box-shadow:0 8px 25px rgba(192,38,211,0.5);border:2px solid rgba(255,255,255,0.2);}
+.movie-card:hover .play-btn{opacity:1;transform:scale(1);}
+
+.rating-badge{position:absolute;top:10px;right:10px;background:rgba(0,0,0,0.8);border-radius:8px;padding:5px 9px;font-size:11px;font-weight:700;border:1px solid rgba(255,215,0,0.4);}
+.badges{position:absolute;top:10px;left:10px;display:flex;gap:4px;flex-wrap:wrap;}
+.badge-new{background:linear-gradient(135deg,var(--pink),#f472b6);border-radius:6px;padding:3px 8px;font-size:9px;font-weight:700;box-shadow:0 4px 12px rgba(236,72,153,0.4);}
+.badge-trend{background:linear-gradient(135deg,#f97316,#fb923c);border-radius:6px;padding:3px 8px;font-size:9px;font-weight:700;box-shadow:0 4px 12px rgba(249,115,22,0.4);}
+
+.movie-info{padding:14px;}
+.movie-title{font-family:'Syne',sans-serif;font-weight:700;font-size:14px;margin-bottom:7px;line-height:1.3;}
+.movie-tags{display:flex;gap:4px;flex-wrap:wrap;margin-bottom:8px;}
+.tag{border-radius:6px;padding:3px 8px;font-size:8px;font-weight:600;border:1.5px solid;}
+.tag-romance{color:#f472b6;border-color:#f472b6;background:rgba(244,114,182,0.12);}
+.tag-comedy{color:#fb923c;border-color:#fb923c;background:rgba(251,146,60,0.12);}
+.tag-scifi{color:#60a5fa;border-color:#60a5fa;background:rgba(96,165,250,0.12);}
+.tag-drama{color:#a78bfa;border-color:#a78bfa;background:rgba(167,139,250,0.12);}
+.tag-action{color:#f87171;border-color:#f87171;background:rgba(248,113,113,0.12);}
+.tag-lang{color:var(--muted);border-color:var(--border);}
+
+.movie-meta{display:flex;gap:10px;font-size:9px;color:var(--muted);margin-bottom:8px;font-weight:500;}
+.seat-bar{height:4px;border-radius:3px;background:rgba(255,255,255,0.08);margin-top:4px;overflow:hidden;}
+.seat-fill{height:100%;border-radius:3px;}
+.fill-green{background:linear-gradient(90deg, #22c55e, #4ade80);}.fill-yellow{background:linear-gradient(90deg, #f59e0b, #fbbf24);}.fill-red{background:linear-gradient(90deg, #ef4444, #f87171);}
+
+.btn-book{width:100%;padding:10px;border:none;border-radius:10px;background:linear-gradient(135deg,var(--accent2),var(--pink));color:#fff;font-weight:700;font-size:13px;cursor:pointer;transition:all .3s ease;box-shadow:0 6px 20px rgba(192,38,211,0.35);border:1px solid rgba(192,38,211,0.3);position:relative;overflow:hidden;}
+.btn-book::before{content:'';position:absolute;top:0;left:-100%;width:100%;height:100%;background:linear-gradient(90deg,transparent,rgba(255,255,255,0.2),transparent);transition:left .4s ease;}
+.btn-book:hover::before{left:100%;}
+.btn-book:hover{transform:translateY(-2px);box-shadow:0 10px 30px rgba(192,38,211,0.5);}
+.btn-book:active{transform:translateY(0);}
+
+/* ── DETAIL ── */
+.detail-header{display:grid;grid-template-columns:1fr 1fr;background:var(--card);margin:18px;border-radius:20px;overflow:hidden;border:1px solid var(--border);box-shadow:0 12px 40px rgba(192,38,211,0.2);}
+@media(max-width: 768px){.detail-header{grid-template-columns:1fr;}}
+
+.detail-poster{height:240px;background:linear-gradient(135deg,#1e1b4b,#312e81);display:flex;align-items:center;justify-content:center;font-size:80px;position:relative;overflow:hidden;}
+.detail-poster img{width:100%;height:100%;object-fit:cover;display:block;position:absolute;top:0;left:0;}
+.play-btn{position:absolute;width:54px;height:54px;border-radius:50%;background:linear-gradient(135deg,rgba(192,38,211,0.9),rgba(124,58,237,0.9));display:flex;align-items:center;justify-content:center;font-size:20px;cursor:pointer;transition:all .3s ease;box-shadow:0 10px 30px rgba(192,38,211,0.5);border:2px solid rgba(255,255,255,0.2);z-index:1;}
+.play-btn:hover{transform:scale(1.15);box-shadow:0 15px 40px rgba(192,38,211,0.7);}
+
+.detail-info{padding:18px;overflow-y:auto;}
+.detail-title{font-family:'Syne',sans-serif;font-weight:800;font-size:18px;margin-bottom:8px;line-height:1.3;}
+.detail-row{display:flex;align-items:center;gap:8px;font-size:12px;color:var(--muted);margin-bottom:6px;font-weight:500;}
+.detail-section-title{font-family:'Syne',sans-serif;font-weight:700;font-size:13px;margin:10px 0 5px;text-transform:uppercase;letter-spacing:0.5px;color:var(--text);}
+.detail-desc{font-size:11px;color:var(--muted);line-height:1.6;}
+
+.showtimes-section{padding:0 18px 18px;}
+.st-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;}
+.st-title{font-family:'Syne',sans-serif;font-weight:700;font-size:16px;}
+.date-pill{background:linear-gradient(135deg,var(--accent),var(--accent2));border-radius:25px;padding:6px 14px;font-size:12px;font-weight:600;box-shadow:0 4px 15px rgba(192,38,211,0.3);}
+
+.showtime-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;}
+@media(min-width: 1024px){.showtime-grid{grid-template-columns:1fr 1fr 1fr;}}
+
+.showtime-card{background:rgba(19,24,41,0.8);border:1.5px solid var(--border);border-radius:14px;padding:14px;cursor:pointer;transition:all .3s ease;backdrop-filter:blur(10px);}
+.showtime-card:hover{border-color:var(--accent);background:rgba(19,24,41,1);transform:translateY(-4px);box-shadow:0 8px 25px rgba(192,38,211,0.3);}
+
+.fmt-badge{border-radius:6px;padding:3px 8px;font-size:9px;font-weight:700;background:rgba(124,58,237,0.2);color:#a78bfa;border:1px solid rgba(124,58,237,0.5);}
+.fmt-imax{background:rgba(245,158,11,0.15);color:#fbbf24;border-color:rgba(245,158,11,0.4);}
+.fmt-3d{background:rgba(16,185,129,0.15);color:#34d399;border-color:rgba(16,185,129,0.4);}
+
+.btn-select{width:100%;padding:10px;border:none;border-radius:10px;background:linear-gradient(135deg,var(--accent2),var(--pink));color:#fff;font-size:13px;font-weight:700;cursor:pointer;transition:all .3s ease;box-shadow:0 6px 20px rgba(192,38,211,0.35);}
+.btn-select:hover{transform:translateY(-2px);box-shadow:0 10px 30px rgba(192,38,211,0.5);}
+.btn-select:active{transform:translateY(0);}
+
+/* ── SEAT SECTION ── */
+.seats-card{background:var(--card);border-radius:18px;border:1px solid var(--border);overflow:hidden;margin:18px;box-shadow:0 12px 40px rgba(192,38,211,0.2);}
+.seats-header{padding:18px;border-bottom:1px solid var(--border);display:flex;justify-content:space-between;align-items:flex-start;}
+.seats-title{font-family:'Syne',sans-serif;font-weight:700;font-size:18px;}
+.seats-sub{font-size:12px;color:var(--muted);margin-top:3px;}
+.close-btn{background:none;border:none;color:var(--muted);font-size:24px;cursor:pointer;transition:all .3s ease;padding:4px;}
+.close-btn:hover{color:var(--pink);transform:rotate(90deg);}
+
+.legend{padding:12px 18px;display:flex;gap:18px;flex-wrap:wrap;background:rgba(255,255,255,0.03);}
+.legend-item{display:flex;align-items:center;gap:7px;font-size:12px;}
+.legend-dot{width:16px;height:16px;border-radius:5px;}
+
+.screen-label-top{text-align:center;padding:8px;font-size:11px;letter-spacing:2px;color:var(--muted);border-top:2px solid rgba(255,255,255,0.15);margin:0 18px 14px;text-transform:uppercase;font-weight:600;}
+.seats-grid{padding:0 18px;overflow-x:auto;}
+.srow{display:flex;align-items:center;gap:3px;margin-bottom:6px;}
+.row-label{width:16px;text-align:center;font-size:10px;color:var(--muted);flex-shrink:0;font-weight:600;}
+
+.seat{width:26px;height:26px;border-radius:6px;cursor:pointer;display:flex;align-items:center;justify-content:center;font-size:9px;transition:all .2s ease;border:1px solid transparent;}
+.seat:hover:not(.booked){transform:scale(1.15);box-shadow:0 4px 12px rgba(192,38,211,0.3);}
+.seat.normal{background:rgba(255,255,255,0.12);color:rgba(255,255,255,0.5);}
+.seat.premium{background:linear-gradient(135deg,rgba(96,165,250,0.5),rgba(96,165,250,0.3));color:#bfdbfe;border:1px solid rgba(96,165,250,0.3);}
+.seat.vip{background:linear-gradient(135deg,rgba(167,139,250,0.5),rgba(167,139,250,0.3));color:#ddd6fe;border:1px solid rgba(167,139,250,0.3);}
+.seat.booked{background:rgba(255,255,255,0.05);color:rgba(255,255,255,0.1);cursor:not-allowed;}
+.seat.selected{background:linear-gradient(135deg,var(--pink),#f472b6)!important;color:#fff;box-shadow:0 0 15px rgba(236,72,153,0.7);border:1px solid rgba(255,255,255,0.3);}
+
+.seat-gap{width:8px;}
+.price-legend{display:flex;justify-content:center;gap:20px;padding:16px;border-top:1px solid var(--border);margin-top:10px;flex-wrap:wrap;}
+.price-item{display:flex;align-items:center;gap:6px;font-size:11px;font-weight:500;}
+.price-dot{width:13px;height:13px;border-radius:4px;}
+
+.booking-bar{position:sticky;bottom:75px;margin:0 18px 12px;background:linear-gradient(135deg,var(--accent2),var(--pink));border-radius:14px;padding:14px 18px;display:flex;justify-content:space-between;align-items:center;box-shadow:0 12px 40px rgba(192,38,211,0.5);cursor:pointer;transition:all .3s ease;border:1px solid rgba(192,38,211,0.3);}
+.booking-bar:hover{transform:translateY(-2px);box-shadow:0 16px 50px rgba(192,38,211,0.6);}
+.booking-bar-total{font-family:'Syne',sans-serif;font-weight:700;font-size:16px;}
+
+/* ── PAYMENT & FORMS ── */
+.payment-container{padding:18px;display:flex;flex-direction:column;gap:16px;}
+.pcard{background:var(--card);border-radius:16px;border:1px solid var(--border);padding:18px;box-shadow:0 4px 15px rgba(0,0,0,0.2);}
+
+.bs-header{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:14px;}
+.bs-title{font-family:'Syne',sans-serif;font-weight:700;font-size:16px;}
+.reserved-badge{background:rgba(34,197,94,0.15);color:var(--green);border:1.5px solid rgba(34,197,94,0.4);border-radius:8px;padding:4px 10px;font-size:11px;font-weight:700;}
+
+.bs-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px;}
+@media(min-width: 1024px){.bs-grid{grid-template-columns:1fr 1fr 1fr 1fr 1fr;}}
+
+.bs-item-label{font-size:10px;color:var(--muted);margin-bottom:3px;font-weight:600;text-transform:uppercase;letter-spacing:0.5px;}
+.bs-item-value{font-size:13px;font-weight:700;color:var(--text);}
+
+.seats-chips{display:flex;gap:5px;flex-wrap:wrap;}
+.seat-chip{background:rgba(192,38,211,0.15);border-radius:6px;padding:3px 9px;font-size:11px;font-weight:600;color:var(--accent);}
+
+.section-title{font-family:'Syne',sans-serif;font-weight:700;font-size:15px;margin-bottom:12px;text-transform:uppercase;letter-spacing:0.5px;}
+
+.pm-row{display:flex;align-items:center;gap:12px;padding:14px;border-radius:12px;border:1.5px solid var(--border);margin-bottom:8px;cursor:pointer;transition:all .3s ease;background:rgba(255,255,255,0.02);}
+.pm-row:hover{border-color:var(--accent);background:rgba(192,38,211,0.1);}
+.pm-row.selected{border-color:var(--accent);background:rgba(192,38,211,0.15);}
+
+.pm-icon{font-size:20px;}
+.pm-title{font-size:13px;font-weight:600;}
+.pm-sub{font-size:11px;color:var(--muted);}
+
+.radio-dot{width:18px;height:18px;border-radius:50%;border:2.5px solid var(--muted);margin-left:auto;flex-shrink:0;transition:all .3s ease;}
+.radio-dot.checked{border-color:var(--accent);background:rgba(192,38,211,0.2);}
+.radio-dot.checked::after{content:'';position:absolute;top:2px;left:2px;width:9px;height:9px;border-radius:50%;background:var(--accent);}
+
+.form-group{margin-bottom:12px;}
+.form-label{font-size:11px;color:var(--muted);margin-bottom:6px;display:block;font-weight:600;text-transform:uppercase;letter-spacing:0.5px;}
+
+.form-input{width:100%;background:rgba(255,255,255,0.05);border:1.5px solid var(--border);border-radius:10px;padding:11px 14px;color:var(--text);font-size:13px;outline:none;transition:all .3s ease;font-family:'DM Sans',sans-serif;}
+.form-input:focus{border-color:var(--accent);background:rgba(192,38,211,0.08);box-shadow:0 0 15px rgba(192,38,211,0.2);}
+.form-input::placeholder{color:var(--muted);}
+
+.form-row{display:grid;grid-template-columns:1fr 1fr;gap:10px;}
+
+.pb-row{display:flex;justify-content:space-between;font-size:13px;margin-bottom:9px;padding:8px 0;border-bottom:1px solid rgba(255,255,255,0.04);}
+.pb-label{color:var(--muted)}
+.pb-total{display:flex;justify-content:space-between;font-size:18px;font-weight:800;margin-top:14px;padding-top:14px;border-top:2px solid var(--border);}
+.pb-amount{background:linear-gradient(135deg,var(--pink),var(--accent2));-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;}
+
+.btn-pay{width:100%;padding:16px;border:none;border-radius:12px;background:linear-gradient(135deg,var(--accent2),var(--pink));color:#fff;font-size:16px;font-weight:800;cursor:pointer;font-family:'Syne',sans-serif;box-shadow:0 10px 35px rgba(192,38,211,0.4);transition:all .3s ease;position:relative;overflow:hidden;border:1px solid rgba(192,38,211,0.3);}
+.btn-pay::before{content:'';position:absolute;top:0;left:-100%;width:100%;height:100%;background:linear-gradient(90deg,transparent,rgba(255,255,255,0.2),transparent);transition:left .5s ease;}
+.btn-pay:hover{transform:translateY(-3px);box-shadow:0 15px 45px rgba(192,38,211,0.6);}
+.btn-pay:hover::before{left:100%;}
+.btn-pay:active{transform:translateY(-1px);}
+
+.pay-note{text-align:center;font-size:11px;color:var(--muted);margin-top:8px;}
+
+/* ── SUCCESS PAGE ── */
+.success-page{display:flex;flex-direction:column;align-items:center;padding:28px 20px;}
+.success-confetti{font-size:80px;margin-bottom:12px;animation:popBounce .8s cubic-bezier(0.34, 1.56, 0.64, 1);}
+@keyframes popBounce{0%{transform:scale(0.3);opacity:0}50%{transform:scale(1.2)}100%{transform:scale(1);opacity:1}}
+
+.success-badge{background:linear-gradient(135deg,rgba(34,197,94,0.15),rgba(34,197,94,0.08));border:1.5px solid rgba(34,197,94,0.4);border-radius:50px;padding:8px 20px;font-size:13px;font-weight:700;color:var(--green);margin-bottom:18px;}
+
+.success-h{font-family:'Syne',sans-serif;font-weight:800;font-size:28px;margin-bottom:6px;text-align:center;letter-spacing:0.5px;}
+.success-p{font-size:14px;color:var(--muted);text-align:center;margin-bottom:24px;}
+
+.success-actions{display:flex;gap:12px;width:100%;margin-top:10px;}
+.btn-dl-ticket,.btn-go-bk{flex:1;padding:14px;border:none;border-radius:12px;font-size:13px;font-weight:700;cursor:pointer;transition:all .3s ease;font-family:'Syne',sans-serif;}
+
+.btn-dl-ticket{background:linear-gradient(135deg,var(--accent2),var(--pink));color:#fff;box-shadow:0 8px 25px rgba(192,38,211,0.4);}
+.btn-dl-ticket:hover{transform:translateY(-3px);box-shadow:0 12px 35px rgba(192,38,211,0.6);}
+
+.btn-go-bk{border:1.5px solid var(--border);background:rgba(255,255,255,0.05);color:var(--text);}
+.btn-go-bk:hover{background:rgba(192,38,211,0.1);border-color:var(--accent);}
+
+/* ── TICKET VISUAL ── */
+.ticket-visual{width:100%;background:var(--card);border-radius:22px;border:1px solid var(--border);overflow:hidden;margin-bottom:20px;box-shadow:0 12px 40px rgba(192,38,211,0.2);}
+
+.tv-top{background:linear-gradient(135deg,#5d1f80 0%,#8d2d6b 50%,#c026d3 100%);padding:22px;display:flex;gap:16px;align-items:center;position:relative;overflow:hidden;}
+.tv-top::before{content:'';position:absolute;top:-50%;right:-10%;width:300px;height:300px;background:radial-gradient(circle,rgba(192,38,211,0.3) 0%,transparent 70%);border-radius:50%;}
+
+.tv-emoji{font-size:48px;z-index:1;}
+.tv-emoji img{width:48px;height:48px;object-fit:cover;border-radius:10px;display:block;}
+.tv-movie{font-family:'Syne',sans-serif;font-weight:800;font-size:17px;z-index:1;}
+.tv-meta{font-size:12px;opacity:.85;margin-top:4px;z-index:1;}
+
+.tv-notch-row{display:flex;align-items:center;border-top:2px dashed rgba(255,255,255,0.15);}
+.tv-notch{width:22px;height:22px;border-radius:50%;background:var(--bg);flex-shrink:0;border:2px solid var(--border);}
+.tv-notch:first-child{margin-left:-11px;}.tv-notch:last-child{margin-right:-11px;}
+
+.tv-body{padding:20px;}
+.tv-grid{display:grid;grid-template-columns:1fr 1fr 1fr;gap:14px;margin-bottom:16px;}
+@media(min-width: 1024px){.tv-grid{grid-template-columns:1fr 1fr 1fr 1fr 1fr 1fr;}}
+
+.tv-item-label{font-size:10px;color:var(--muted);font-weight:600;text-transform:uppercase;letter-spacing:0.5px;}
+.tv-item-value{font-size:13px;font-weight:700;margin-top:4px;}
+
+.tv-id-box{background:linear-gradient(135deg,rgba(192,38,211,0.15),rgba(124,58,237,0.1));border:1.5px dashed rgba(192,38,211,0.4);border-radius:10px;padding:12px;text-align:center;margin-bottom:16px;}
+.tv-id-label{font-size:10px;color:var(--muted);margin-bottom:4px;font-weight:600;}
+.tv-id-value{font-family:'Syne',sans-serif;font-weight:800;font-size:20px;color:var(--accent);letter-spacing:2px;}
+
+/* ── QR ZONE ── */
+.qr-zone{text-align:center;padding-bottom:8px;}
+.qr-label{font-size:12px;color:var(--muted);margin-bottom:14px;font-weight:500;}
+.qr-wrap{display:inline-block;background:#fff;border-radius:16px;padding:14px;box-shadow:0 8px 25px rgba(192,38,211,0.3);}
+.qr-note{font-size:11px;color:var(--muted);margin-top:10px;}
+
+/* ── BOOKINGS PAGE ── */
+.hero-banner{margin:18px;border-radius:18px;padding:22px;background:linear-gradient(135deg,#5d1f80 0%,#8d2d6b 50%,#c026d3 100%);display:flex;align-items:center;gap:14px;box-shadow:0 12px 40px rgba(192,38,211,0.3);position:relative;overflow:hidden;}
+.hero-banner::before{content:'';position:absolute;top:-50%;right:-10%;width:300px;height:300px;background:radial-gradient(circle,rgba(192,38,211,0.3) 0%,transparent 70%);border-radius:50%;}
+.hero-title{font-family:'Syne',sans-serif;font-weight:700;font-size:18px;z-index:1;}
+.empty-state{margin:18px;background:var(--card);border-radius:18px;border:1.5px dashed var(--border);padding:52px 24px;display:flex;flex-direction:column;align-items:center;text-align:center;gap:12px;}
+.empty-icon{font-size:60px;opacity:.3;}
+.empty-title{font-family:'Syne',sans-serif;font-weight:700;font-size:18px;}
+
+/* ── TICKET CARDS ── */
+.ticket-card{margin:0 18px 12px;background:var(--card);border-radius:16px;border:1px solid var(--border);overflow:hidden;transition:all .3s ease;box-shadow:0 4px 15px rgba(0,0,0,0.2);}
+.ticket-card:hover{transform:translateY(-4px);border-color:rgba(192,38,211,0.3);box-shadow:0 12px 35px rgba(192,38,211,0.2);}
+.ticket-card.cancelled-card{border-color:rgba(239,68,68,0.25);opacity:.75;}
+.ticket-top{padding:16px;display:flex;gap:12px;align-items:center;}
+.ticket-thumb{width:60px;height:60px;border-radius:12px;background:linear-gradient(135deg,#5d1f80,#8d2d6b);display:flex;align-items:center;justify-content:center;font-size:24px;flex-shrink:0;overflow:hidden;}
+.ticket-thumb img{width:100%;height:100%;object-fit:cover;display:block;}
+.ticket-movie{font-family:'Syne',sans-serif;font-weight:700;font-size:15px;}
+.ticket-meta-row{font-size:12px;color:var(--muted);margin-top:3px;font-weight:500;}
+.status-confirmed{background:rgba(34,197,94,0.15);color:var(--green);border:1.5px solid rgba(34,197,94,0.3);border-radius:8px;padding:4px 10px;font-size:11px;font-weight:700;}
+.status-cancelled{background:rgba(239,68,68,0.12);color:var(--red);border:1.5px solid rgba(239,68,68,0.3);border-radius:8px;padding:4px 10px;font-size:11px;font-weight:700;}
+.ticket-divider{border:none;border-top:1px dashed var(--border);margin:0 16px;}
+.ticket-details{padding:12px 16px;display:flex;gap:16px;}
+.ticket-detail-label{color:var(--muted);font-size:10px;font-weight:600;text-transform:uppercase;letter-spacing:0.5px;}
+.ticket-detail-value{font-weight:700;font-size:13px;}
+.ticket-actions{padding:12px 16px;display:flex;gap:10px;border-top:1px dashed var(--border);}
+.btn-view-ticket{flex:1;padding:10px;border:1.5px solid rgba(192,38,211,0.4);border-radius:10px;background:rgba(192,38,211,0.08);color:var(--accent);font-size:12px;font-weight:700;cursor:pointer;transition:all .3s ease;}
+.btn-view-ticket:hover{background:rgba(192,38,211,0.2);border-color:rgba(192,38,211,0.7);}
+.btn-cancel-ticket{flex:1;padding:10px;border:1.5px solid rgba(239,68,68,0.4);border-radius:10px;background:rgba(239,68,68,0.06);color:var(--red);font-size:12px;font-weight:700;cursor:pointer;transition:all .3s ease;}
+.btn-cancel-ticket:hover{background:rgba(239,68,68,0.12);border-color:rgba(239,68,68,0.7);}
+.btn-cancelled-label{flex:1;padding:10px;border-radius:10px;background:rgba(239,68,68,0.06);color:var(--muted);font-size:12px;text-align:center;}
+
+/* ── TICKET DETAIL PAGE ── */
+.td-page{padding:14px;}
+.td-hero{background:linear-gradient(135deg,#4c1d95,#9d174d);border-radius:18px 18px 0 0;padding:22px;text-align:center;position:relative;overflow:hidden;}
+.td-hero img.td-hero-bg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:.35;z-index:0;}
+.td-hero>*{position:relative;z-index:1;}
+.td-emoji-big{font-size:60px;margin-bottom:8px;}
+.td-emoji-big img{width:64px;height:64px;object-fit:cover;border-radius:12px;display:inline-block;}
+.td-movie-title{font-family:'Syne',sans-serif;font-weight:800;font-size:20px;}
+.td-movie-sub{font-size:12px;opacity:.8;margin-top:4px;}
+.td-notch-row{display:flex;align-items:center;border-top:2px dashed rgba(255,255,255,0.15);}
+.td-notch{width:22px;height:22px;border-radius:50%;background:var(--bg);flex-shrink:0;}
+.td-notch:first-child{margin-left:-11px;}.td-notch:last-child{margin-right:-11px;}
+.td-body{background:var(--card);border:1px solid var(--border);padding:18px;border-radius:0 0 18px 18px;margin-bottom:14px;}
+.td-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:16px;}
+.td-item .lbl{font-size:10px;color:var(--muted);}
+.td-item .val{font-size:13px;font-weight:600;margin-top:2px;}
+.td-bid-box{background:rgba(192,38,211,0.08);border:1px dashed rgba(192,38,211,0.4);border-radius:8px;padding:10px;text-align:center;margin-bottom:16px;}
+.td-bid-label{font-size:10px;color:var(--muted);}
+.td-bid-val{font-family:'Syne',sans-serif;font-weight:800;font-size:18px;color:var(--accent);letter-spacing:2px;}
+.td-seats-row{display:flex;gap:5px;flex-wrap:wrap;margin-top:4px;}
+.td-seat-chip{background:rgba(192,38,211,0.15);border:1px solid rgba(192,38,211,0.3);border-radius:6px;padding:3px 9px;font-size:11px;font-weight:700;color:var(--accent);}
+
+/* ── QR TICKET BOX ── */
+.qr-ticket-box{background:var(--card);border-radius:18px;border:1px solid var(--border);padding:20px;margin-bottom:14px;text-align:center;}
+.qr-ticket-title{font-family:'Syne',sans-serif;font-weight:700;font-size:15px;margin-bottom:4px;}
+.qr-ticket-sub{font-size:11px;color:var(--muted);margin-bottom:16px;}
+.qr-canvas-wrap{display:inline-block;background:#fff;border-radius:14px;padding:12px;box-shadow:0 4px 20px rgba(192,38,211,0.2);}
+.qr-scan-note{font-size:10px;color:var(--muted);margin-top:12px;display:flex;align-items:center;justify-content:center;gap:4px;}
+
+.td-cancelled-banner{background:rgba(239,68,68,0.08);border:1px solid rgba(239,68,68,0.25);border-radius:10px;padding:14px;text-align:center;margin-bottom:14px;}
+.btn-dl-full{width:100%;padding:13px;border:none;border-radius:12px;background:linear-gradient(90deg,var(--accent2),var(--pink));color:#fff;font-size:14px;font-weight:700;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:8px;margin-bottom:10px;}
+.btn-cancel-full{width:100%;padding:13px;border:1px solid rgba(239,68,68,0.4);border-radius:12px;background:rgba(239,68,68,0.06);color:var(--red);font-size:14px;font-weight:700;cursor:pointer;}
+
+/* ── CANCEL CONFIRM MODAL ── */
+.modal-overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,0.92);z-index:999;align-items:center;justify-content:center;padding:20px;backdrop-filter:blur(5px);}
+.modal-overlay.show{display:flex;animation:fadeInModal .3s ease;}
+@keyframes fadeInModal{from{opacity:0}to{opacity:1}}
+
+.modal{background:var(--card);border-radius:24px;border:1px solid var(--border);padding:32px 24px;max-width:360px;width:100%;animation:popIn .3s cubic-bezier(0.34, 1.56, 0.64, 1);box-shadow:0 20px 60px rgba(192,38,211,0.3);}
+
+.modal-icon{font-size:56px;text-align:center;margin-bottom:14px;}
+.modal-title{font-family:'Syne',sans-serif;font-weight:800;font-size:20px;text-align:center;margin-bottom:8px;}
+.modal-sub{font-size:13px;color:var(--muted);text-align:center;margin-bottom:18px;line-height:1.6;}
+
+.modal-info{background:rgba(255,255,255,0.04);border-radius:12px;padding:14px 16px;margin-bottom:16px;border:1px solid rgba(255,255,255,0.06);}
+.modal-row{display:flex;justify-content:space-between;font-size:12px;margin-bottom:6px;}
+.modal-row:last-child{margin-bottom:0;}
+.modal-key{color:var(--muted);font-weight:600;}.modal-val{font-weight:700;}
+
+.refund-pill{background:rgba(34,197,94,0.12);border:1.5px solid rgba(34,197,94,0.3);border-radius:10px;padding:12px 14px;font-size:12px;color:var(--green);text-align:center;margin-bottom:18px;font-weight:600;}
+
+.modal-btns{display:flex;gap:12px;}
+.btn-keep{flex:1;padding:13px;border:1.5px solid var(--border);border-radius:12px;background:transparent;color:var(--text);font-size:13px;font-weight:700;cursor:pointer;transition:all .3s ease;}
+.btn-keep:hover{background:rgba(255,255,255,0.05);border-color:rgba(255,255,255,0.2);}
+
+.btn-confirm-cancel{flex:1;padding:13px;border:none;border-radius:12px;background:linear-gradient(135deg,var(--red),#f87171);color:#fff;font-size:13px;font-weight:700;cursor:pointer;transition:all .3s ease;box-shadow:0 6px 20px rgba(239,68,68,0.4);}
+.btn-confirm-cancel:hover{transform:translateY(-2px);box-shadow:0 10px 30px rgba(239,68,68,0.6);}
+
+/* ── CANCEL SUCCESS PAGE ── */
+.cancel-page{min-height:calc(100vh - 130px);display:flex;flex-direction:column;align-items:center;justify-content:center;padding:28px 20px;}
+.cancel-icon-big{font-size:80px;text-align:center;margin-bottom:14px;animation:popBounce .8s cubic-bezier(0.34, 1.56, 0.64, 1);}
+.cancel-badge-pill{background:linear-gradient(135deg,rgba(239,68,68,0.15),rgba(239,68,68,0.08));border:1.5px solid rgba(239,68,68,0.4);border-radius:50px;padding:8px 20px;font-size:13px;font-weight:700;color:var(--red);margin-bottom:18px;}
+.cancel-h{font-family:'Syne',sans-serif;font-weight:800;font-size:26px;margin-bottom:8px;text-align:center;letter-spacing:0.5px;}
+.cancel-p{font-size:14px;color:var(--muted);text-align:center;margin-bottom:24px;line-height:1.6;}
+
+.refund-card{width:100%;background:var(--card);border-radius:16px;border:1px solid var(--border);padding:18px;margin-bottom:20px;box-shadow:0 4px 15px rgba(0,0,0,0.2);}
+.refund-card-title{font-family:'Syne',sans-serif;font-weight:700;font-size:15px;margin-bottom:14px;display:flex;align-items:center;gap:6px;}
+.refund-amount-big{font-family:'Syne',sans-serif;font-weight:800;font-size:36px;background:linear-gradient(135deg,var(--green),#4ade80);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;text-align:center;margin-bottom:6px;}
+.refund-sub-text{font-size:12px;color:var(--muted);text-align:center;}
+
+.refund-rows{margin-top:16px;border-top:1px solid var(--border);padding-top:16px;}
+.rd-row{display:flex;justify-content:space-between;font-size:12px;margin-bottom:8px;padding:4px 0;}
+.rd-key{color:var(--muted);font-weight:600;}.rd-val{font-weight:700;}
+
+.btn-go-bookings{width:100%;padding:14px;border:none;border-radius:12px;background:linear-gradient(135deg,var(--accent2),var(--pink));color:#fff;font-size:14px;font-weight:700;cursor:pointer;margin-bottom:12px;transition:all .3s ease;box-shadow:0 8px 25px rgba(192,38,211,0.4);}
+.btn-go-bookings:hover{transform:translateY(-2px);box-shadow:0 12px 35px rgba(192,38,211,0.6);}
+.btn-browse-more{width:100%;padding:13px;border:1.5px solid var(--border);border-radius:12px;background:transparent;color:var(--text);font-size:13px;font-weight:700;cursor:pointer;transition:all .3s ease;}
+.btn-browse-more:hover{background:rgba(255,255,255,0.05);border-color:rgba(255,255,255,0.2);}
+
+/* ── PROFILE ── */
+.profile-hero{margin:18px;border-radius:18px;padding:22px;background:linear-gradient(135deg,#5d1f80 0%,#8d2d6b 50%,#c026d3 100%);display:flex;align-items:center;gap:16px;position:relative;overflow:hidden;box-shadow:0 12px 40px rgba(192,38,211,0.3);}
+.profile-hero::before{content:'';position:absolute;top:-50%;right:-10%;width:300px;height:300px;background:radial-gradient(circle,rgba(192,38,211,0.3) 0%,transparent 70%);border-radius:50%;}
+.avatar{width:68px;height:68px;border-radius:50%;background:linear-gradient(135deg,#a855f7,#ec4899);display:flex;align-items:center;justify-content:center;font-family:'Syne',sans-serif;font-weight:800;font-size:24px;flex-shrink:0;z-index:1;box-shadow:0 8px 25px rgba(192,38,211,0.4);border:3px solid rgba(255,255,255,0.2);overflow:hidden;}
+.avatar img{width:100%;height:100%;object-fit:cover;}
+.profile-name{font-family:'Syne',sans-serif;font-weight:700;font-size:19px;z-index:1;}
+.profile-since{font-size:12px;opacity:.85;margin:3px 0 9px;z-index:1;}
+.premium-badge{background:rgba(255,255,255,0.15);border:1px solid rgba(192,38,211,0.3);border-radius:6px;padding:4px 10px;font-size:11px;font-weight:700;display:inline-block;z-index:1;backdrop-filter:blur(10px);}
+
+.stats-grid{display:grid;grid-template-columns:1fr 1fr 1fr;margin:0 18px 16px;gap:10px;}
+.stat-item{background:var(--card);border:1px solid var(--border);padding:14px 8px;text-align:center;border-radius:14px;transition:all .3s ease;box-shadow:0 4px 15px rgba(0,0,0,0.2);}
+.stat-item:hover{transform:translateY(-3px);border-color:rgba(192,38,211,0.3);}
+.stat-num{font-family:'Syne',sans-serif;font-weight:800;font-size:22px;background:linear-gradient(135deg,var(--accent2),var(--pink));-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;}
+.stat-label{font-size:10px;color:var(--muted);margin-top:4px;font-weight:600;}
+
+.psection{margin:0 18px 16px;background:var(--card);border-radius:16px;border:1px solid var(--border);overflow:hidden;box-shadow:0 4px 15px rgba(0,0,0,0.2);}
+.psection-title{padding:14px 16px 10px;font-family:'Syne',sans-serif;font-weight:700;font-size:13px;text-transform:uppercase;letter-spacing:0.5px;}
+.contact-item{padding:13px 16px;border-top:1px solid rgba(255,255,255,0.04);display:flex;align-items:center;gap:12px;transition:all .3s ease;}
+.contact-item:hover{background:rgba(192,38,211,0.05);}
+.contact-icon{font-size:18px;}.contact-label{font-size:9px;color:var(--muted);font-weight:600;text-transform:uppercase;letter-spacing:0.5px;}.contact-value{font-size:13px;font-weight:600;}
+.contact-edit{margin-left:auto;color:var(--pink);font-size:12px;font-weight:700;cursor:pointer;transition:all .2s;padding:4px 8px;border-radius:6px;}
+.contact-edit:hover{background:rgba(192,38,211,0.1);}
+
+.menu-item{padding:14px 16px;border-top:1px solid rgba(255,255,255,0.04);display:flex;align-items:center;gap:12px;cursor:pointer;transition:all .3s ease;}
+.menu-item:hover{background:rgba(192,38,211,0.08);border-left:4px solid var(--accent);}
+.menu-item-icon{font-size:18px;}.menu-item-title{font-size:13px;font-weight:600;}.menu-item-sub{font-size:10px;color:var(--muted);}
+.menu-arrow{color:var(--muted);margin-left:auto;transition:transform .3s;}
+.menu-item:hover .menu-arrow{transform:translateX(4px);color:var(--accent);}
+
+.count-pill{background:linear-gradient(135deg,var(--pink),var(--accent2));border-radius:12px;padding:2px 8px;font-size:9px;font-weight:700;color:#fff;}
+.count-pill-y{background:linear-gradient(135deg,#d97706,#f59e0b);}
+
+.about-box{margin:0 18px 18px;background:var(--card);border-radius:16px;border:1px solid var(--border);padding:16px;box-shadow:0 4px 15px rgba(0,0,0,0.2);}
+.about-row{display:flex;justify-content:space-between;font-size:12px;margin-bottom:6px;padding:4px 0;}
+.about-label{color:var(--muted);font-weight:600;}.about-link{color:var(--pink);font-size:12px;cursor:pointer;font-weight:600;transition:all .2s;}
+.about-link:hover{color:var(--accent2);text-decoration:underline;}
+
+.btn-logout{margin:0 18px 18px;width:calc(100% - 36px);padding:14px;border:1.5px solid rgba(239,68,68,0.3);border-radius:12px;background:rgba(239,68,68,0.06);color:#ef4444;font-size:14px;font-weight:700;cursor:pointer;transition:all .3s ease;}
+.btn-logout:hover{background:rgba(239,68,68,0.12);border-color:rgba(239,68,68,0.6);transform:translateY(-2px);}
+
+/* ── SUB PAGES ── */
+.sub-hero{margin:18px;border-radius:18px;padding:20px;background:linear-gradient(135deg,#5d1f80 0%,#8d2d6b 50%,#c026d3 100%);display:flex;align-items:center;gap:14px;position:relative;overflow:hidden;box-shadow:0 12px 40px rgba(192,38,211,0.3);}
+.sub-hero::before{content:'';position:absolute;top:-50%;right:-10%;width:300px;height:300px;background:radial-gradient(circle,rgba(192,38,211,0.3) 0%,transparent 70%);border-radius:50%;z-index:0;}
+.sub-title{font-family:'Syne',sans-serif;font-weight:700;font-size:18px;z-index:1;}.sub-sub{font-size:12px;opacity:.85;z-index:1;}
+
+.watchlist-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px;padding:0 18px 18px;}
+@media(min-width: 768px){.watchlist-grid{grid-template-columns:1fr 1fr 1fr;}}
+
+.wl-card{background:var(--card);border-radius:14px;border:1px solid var(--border);overflow:hidden;position:relative;transition:all .3s ease;box-shadow:0 4px 15px rgba(0,0,0,0.2);}
+.wl-card:hover{transform:translateY(-4px);border-color:rgba(192,38,211,0.3);}
+.wl-thumb{height:120px;display:flex;align-items:center;justify-content:center;font-size:48px;background:linear-gradient(135deg,#1e1b4b,#312e81);position:relative;overflow:hidden;}
+.wl-thumb img{width:100%;height:100%;object-fit:cover;display:block;}
+.wl-card:hover .wl-thumb::after{opacity:1;}
+.wl-info{padding:12px;}.wl-title{font-family:'Syne',sans-serif;font-weight:700;font-size:13px;margin-bottom:5px;color:var(--text);}
+
+.remove-btn{position:absolute;top:8px;right:8px;background:rgba(0,0,0,0.7);border:none;color:#f87171;border-radius:50%;width:24px;height:24px;font-size:13px;cursor:pointer;transition:all .2s;backdrop-filter:blur(10px);box-shadow:0 4px 12px rgba(0,0,0,0.3);}
+.remove-btn:hover{background:rgba(239,68,68,0.8);transform:scale(1.1);}
+
+.saved-card{background:var(--card);border-radius:14px;border:1px solid var(--border);padding:14px;margin:0 18px 12px;display:flex;align-items:center;gap:14px;transition:all .3s ease;box-shadow:0 4px 15px rgba(0,0,0,0.2);}
+.saved-card:hover{border-color:rgba(192,38,211,0.3);background:rgba(192,38,211,0.05);}
+
+.card-default{background:rgba(34,197,94,0.15);color:var(--green);border:1px solid rgba(34,197,94,0.3);border-radius:6px;padding:3px 9px;font-size:9px;font-weight:700;margin-left:auto;}
+
+.btn-add{margin:0 18px 18px;width:calc(100% - 36px);padding:14px;border:2px dashed var(--border);border-radius:12px;background:transparent;color:var(--muted);font-size:13px;cursor:pointer;transition:all .3s ease;font-weight:600;}
+.btn-add:hover{border-color:var(--accent);color:var(--accent);background:rgba(192,38,211,0.05);}
+.offer-card{margin:0 18px 14px;background:var(--card);border-radius:14px;border:1px solid var(--border);padding:16px;display:flex;gap:14px;transition:all .3s ease;box-shadow:0 4px 15px rgba(0,0,0,0.2);}
+.offer-card:hover{transform:translateY(-3px);border-color:rgba(192,38,211,0.3);background:rgba(192,38,211,0.05);}
+.offer-title{font-family:'Syne',sans-serif;font-weight:700;font-size:14px;margin-bottom:4px;}
+.offer-desc{font-size:11px;color:var(--muted);margin-bottom:10px;line-height:1.6;}
+.offer-code{display:inline-block;background:linear-gradient(135deg,rgba(192,38,211,0.2),rgba(124,58,237,0.2));color:var(--accent);border:1.5px dashed var(--accent);border-radius:8px;padding:4px 12px;font-size:12px;font-weight:800;letter-spacing:1px;}
+.offer-valid{font-size:10px;color:var(--muted);margin-top:5px;}
+
+.notif-card{margin:0 18px 14px;background:var(--card);border-radius:14px;border:1px solid var(--border);padding:16px;display:flex;gap:12px;transition:all .3s ease;box-shadow:0 4px 15px rgba(0,0,0,0.2);}
+.notif-card:hover{border-color:rgba(192,38,211,0.3)}
+
+.notif-dot{width:10px;height:10px;border-radius:50%;background:linear-gradient(135deg,var(--pink),var(--accent2));flex-shrink:0;margin-top:4px;box-shadow:0 0 10px rgba(236,72,153,0.5);}
+.notif-title{font-size:13px;font-weight:700;margin-bottom:3px;}.notif-desc{font-size:11px;color:var(--muted);line-height:1.5;}.notif-time{font-size:9px;color:var(--muted);margin-top:5px;}
+
+.toggle-row{margin:0 18px 12px;background:var(--card);border-radius:14px;border:1px solid var(--border);padding:16px;display:flex;align-items:center;justify-content:space-between;transition:all .3s ease;box-shadow:0 4px 15px rgba(0,0,0,0.2);}
+.toggle-row:hover{border-color:rgba(192,38,211,0.3);background:rgba(192,38,211,0.05);}
+
+.toggle-label{font-size:13px;font-weight:700;}.toggle-sub{font-size:10px;color:var(--muted);}
+
+.toggle{width:48px;height:26px;border-radius:13px;border:none;cursor:pointer;position:relative;transition:all .3s ease;flex-shrink:0;background:rgba(255,255,255,0.1);}
+.toggle.on{background:linear-gradient(135deg,var(--accent2),var(--pink));box-shadow:0 4px 15px rgba(192,38,211,0.4);}
+.toggle.off{background:rgba(255,255,255,0.12);}
+.toggle::after{content:'';position:absolute;top:3px;width:20px;height:20px;border-radius:50%;background:#fff;transition:all .3s ease;box-shadow:0 2px 8px rgba(0,0,0,0.2);}
+.toggle.on::after{left:25px;}.toggle.off::after{left:3px;}
+
+.settings-section{margin:0 18px 14px;background:var(--card);border-radius:14px;border:1px solid var(--border);overflow:hidden;box-shadow:0 4px 15px rgba(0,0,0,0.2);}
+.settings-item{padding:14px 16px;border-bottom:1px solid rgba(255,255,255,0.04);display:flex;align-items:center;justify-content:space-between;transition:all .3s;}
+.settings-item:hover{background:rgba(192,38,211,0.05);}
+.settings-item:last-child{border-bottom:none;}
+.settings-label{font-size:13px;font-weight:600;}
+
+.settings-select{background:rgba(255,255,255,0.06);border:1.5px solid var(--border);border-radius:10px;color:var(--text);padding:8px 12px;font-size:12px;outline:none;cursor:pointer;transition:all .3s ease;font-weight:500;}
+.settings-select:hover{border-color:var(--accent);}
+.settings-select:focus{border-color:var(--accent);background:rgba(192,38,211,0.08);}
+
+.privacy-item{margin:0 18px 14px;background:var(--card);border-radius:14px;border:1px solid var(--border);padding:16px;transition:all .3s ease;box-shadow:0 4px 15px rgba(0,0,0,0.2);}
+.privacy-item:hover{border-color:rgba(192,38,211,0.3);}
+.privacy-title{font-size:14px;font-weight:700;margin-bottom:6px;}.privacy-desc{font-size:11px;color:var(--muted);margin-bottom:12px;line-height:1.6;}
+
+.btn-action{padding:8px 14px;border-radius:10px;border:1.5px solid var(--border);background:transparent;color:var(--text);font-size:12px;font-weight:700;cursor:pointer;transition:all .3s ease;}
+.btn-action:hover{background:rgba(192,38,211,0.1);border-color:var(--accent);}
+.btn-danger{border-color:rgba(239,68,68,0.3);color:#ef4444;}
+.btn-danger:hover{background:rgba(239,68,68,0.1);border-color:rgba(239,68,68,0.6);}
+
+.faq-item{margin:0 18px 10px;background:var(--card);border-radius:14px;border:1px solid var(--border);overflow:hidden;transition:all .3s ease;box-shadow:0 4px 15px rgba(0,0,0,0.2);}
+.faq-item:hover{border-color:rgba(192,38,211,0.3);}
+
+.faq-q{padding:14px 16px;font-size:13px;font-weight:600;cursor:pointer;display:flex;justify-content:space-between;align-items:center;transition:all .3s;background:rgba(255,255,255,0.02);}
+.faq-q:hover{background:rgba(192,38,211,0.08);}
+
+.faq-a{padding:0 16px 14px;font-size:11px;color:var(--muted);line-height:1.7;display:none;}
+.faq-a.show{display:block;border-top:1px solid rgba(255,255,255,0.04);}
+
+.faq-arrow{transition:all .3s ease;color:var(--accent2);}.faq-arrow.open{transform:rotate(90deg);}
+
+.support-box{margin:18px;background:linear-gradient(135deg,rgba(124,58,237,0.2),rgba(236,72,153,0.2));border-radius:14px;border:1px solid rgba(192,38,211,0.3);padding:20px;text-align:center;box-shadow:0 8px 25px rgba(192,38,211,0.2);}
+.support-title{font-family:'Syne',sans-serif;font-weight:700;font-size:15px;margin-bottom:8px;}
+.support-desc{font-size:12px;color:var(--muted);margin-bottom:14px;}
+
+.btn-support{padding:11px 24px;border-radius:10px;border:none;background:linear-gradient(135deg,var(--accent2),var(--pink));color:#fff;font-size:13px;font-weight:700;cursor:pointer;transition:all .3s ease;box-shadow:0 6px 20px rgba(192,38,211,0.35);}
+.btn-support:hover{transform:translateY(-2px);box-shadow:0 10px 30px rgba(192,38,211,0.5);}
+
+.section-label{padding:0 18px 10px;font-family:'Syne',sans-serif;font-weight:700;font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:1px;}
+
+.btn-browse{background:linear-gradient(135deg,var(--accent2),var(--pink));color:#fff;border:none;border-radius:10px;padding:11px 24px;font-weight:700;font-size:13px;cursor:pointer;transition:all .3s ease;box-shadow:0 6px 20px rgba(192,38,211,0.35);}
+.btn-browse:hover{transform:translateY(-2px);box-shadow:0 10px 30px rgba(192,38,211,0.5);}
+
+/* ── TOAST ── */
+.toast{position:fixed;bottom:85px;left:50%;transform:translateX(-50%) translateY(25px);background:rgba(15,19,32,0.95);border:1px solid var(--border);color:#fff;padding:12px 22px;border-radius:12px;font-size:13px;font-weight:600;z-index:9999;opacity:0;transition:all .4s cubic-bezier(0.34, 1.56, 0.64, 1);pointer-events:none;white-space:nowrap;box-shadow:0 8px 32px rgba(0,0,0,0.5);backdrop-filter:blur(10px);}
+.toast.show{opacity:1;transform:translateX(-50%) translateY(0);pointer-events:auto;}
+.toast.green{background:rgba(34,197,94,0.95);border-color:rgba(34,197,94,0.4);box-shadow:0 8px 32px rgba(34,197,94,0.3);}
+.toast.red{background:rgba(239,68,68,0.95);border-color:rgba(239,68,68,0.4);box-shadow:0 8px 32px rgba(239,68,68,0.3);}
+
+/* ── RESPONSIVE ADJUSTMENTS ── */
+body{padding-bottom:100px;}
+.page{padding-bottom:100px;}
+nav{padding:14px 18px;}
+.movies-grid{grid-template-columns:1fr;gap:16px;padding:16px;}
+@media(min-width: 640px){.movies-grid{grid-template-columns:repeat(2,1fr);padding:18px;}}
+@media(min-width: 900px){.movies-grid{grid-template-columns:repeat(3,1fr);padding:22px;}}
+@media(min-width: 1200px){.movies-grid{grid-template-columns:repeat(4,1fr);padding:24px;max-width:1400px;}}
+.movie-info{padding:12px;}
+.movie-title{font-size:15px;}
+.movie-meta{font-size:10px;}
+.btn-book{padding:10px;font-size:12px;}
+.detail-header{margin:14px;}
+.detail-info{padding:16px;}
+.showtimes-section{padding:0 14px 18px;}
+@media(max-width: 768px){.detail-header{grid-template-columns:1fr;} .showtime-grid{grid-template-columns:1fr;} .st-header{flex-direction:column;align-items:flex-start;gap:10px;} .btv-card{margin:0;}}
+@media(max-width: 640px){.nav-title{font-size:18px;} .nav-sub{font-size:10px;} .status-pill{padding:6px 12px;font-size:11px;} .bnav-tab{font-size:9px;}.bicon{font-size:20px;}}
+.seats-card{margin:14px 12px 90px;}
+.seats-grid{padding:0 12px;}
+@media(max-width: 768px){.srow{flex-wrap:wrap;justify-content:center;} .row-label{width:26px;font-size:9px;} .seat{width:24px;height:24px;font-size:8px;} .seat-gap{width:6px;}} 
+.booking-bar{margin:0 12px 12px;padding:12px 14px;}
+.payment-container{padding:16px;}
+@media(max-width: 768px){.bs-grid{grid-template-columns:1fr;} .form-row{grid-template-columns:1fr;} .pm-row{padding:12px;} .btn-pay{padding:14px;font-size:15px;}}
+.success-actions{flex-direction:column;}
+.ticket-details{display:grid;grid-template-columns:1fr;gap:12px;}
+.ticket-actions{flex-direction:column;gap:8px;}
+.profile-hero{flex-wrap:wrap;gap:12px;}
+.stats-grid{grid-template-columns:1fr;}
+@media(min-width:768px){.stats-grid{grid-template-columns:1fr 1fr;}}
+@media(min-width:1024px){.stats-grid{grid-template-columns:repeat(3,1fr);}}
+.watchlist-grid{grid-template-columns:1fr;gap:14px;}
+@media(min-width:768px){.watchlist-grid{grid-template-columns:1fr 1fr;}}
+@media(min-width:1024px){.watchlist-grid{grid-template-columns:1fr 1fr 1fr;}}
+.ticket-card{margin:0 12px 12px;}
+.ticket-details{gap:10px;}
+.ticket-actions{flex-direction:column;}
+.bottom-nav{height:70px;}
+.bnav-tab{font-size:11px;}
+
+@media(min-width: 1280px){.bottom-nav{display:flex;} }
+</style>
+</head>
+<body>
+
+<!-- NAV -->
+<nav>
+  <div class="nav-left">
+    <button class="nav-back" id="nav-back" onclick="navBack()">← Back</button>
+    <div class="nav-brand"><div class="nav-icon">🎬</div><div><div class="nav-title">CineBook</div><div class="nav-sub">Book Your Experience</div></div></div>
+  </div>
+  <div class="status-pill"><div class="dot"></div>Online</div>
+</nav>
+
+<!-- HOME -->
+<div class="page active" id="page-home"><div class="movies-grid" id="movies-grid"></div></div>
+
+<!-- DETAIL -->
+<div class="page" id="page-detail">
+  <div class="detail-header">
+    <div class="detail-poster" id="detail-poster"></div>
+    <div class="detail-info">
+      <div class="detail-title" id="detail-title"></div>
+      <div style="color:#f59e0b;font-size:12px;margin-bottom:6px" id="detail-stars"></div>
+      <div class="movie-tags" id="detail-tags"></div>
+      <div class="detail-row">⏱ <span id="detail-dur"></span></div>
+      <div class="detail-row">📅 <span id="detail-release"></span></div>
+      <div class="detail-row">🎬 <span id="detail-dir"></span></div>
+      <div class="detail-section-title">Cast</div><div class="detail-desc" id="detail-cast"></div>
+      <div class="detail-section-title">Description</div><div class="detail-desc" id="detail-desc"></div>
+    </div>
+  </div>
+  <div class="showtimes-section">
+    <div class="st-header"><div class="st-title">Select Show Time</div><div class="date-pill">April 1, 2026</div></div>
+    <div class="showtime-grid" id="showtime-grid"></div>
+  </div>
+</div>
+
+<!-- SEATS -->
+<div class="page" id="page-seats">
+  <div class="seats-card">
+    <div class="seats-header">
+      <div><div class="seats-title">Select Your Seats</div><div class="seats-sub" id="seats-sub"></div></div>
+      <button class="close-btn" onclick="showPage('detail')">✕</button>
+    </div>
+    <div class="legend">
+      <div class="legend-item"><div class="legend-dot" style="background:rgba(255,255,255,0.15)"></div>Available</div>
+      <div class="legend-item"><div class="legend-dot" style="background:var(--pink)"></div>Selected</div>
+      <div class="legend-item"><div class="legend-dot" style="background:rgba(255,255,255,0.05)"></div>Booked</div>
+    </div>
+    <div class="screen-label-top">▬▬▬▬▬▬ SCREEN ▬▬▬▬▬▬</div>
+    <div class="seats-grid" id="seats-grid"></div>
+    <div class="price-legend">
+      <div class="price-item"><div class="price-dot" style="background:rgba(255,255,255,0.25)"></div>Normal–₹250</div>
+      <div class="price-item"><div class="price-dot" style="background:rgba(96,165,250,0.7)"></div>Premium–₹350</div>
+      <div class="price-item"><div class="price-dot" style="background:rgba(167,139,250,0.7)"></div>VIP–₹500</div>
+    </div>
+  </div>
+  <div class="booking-bar" id="booking-bar" onclick="goToPayment()" style="display:none">
+    <div><div style="font-size:11px" id="bar-seats"></div><div class="booking-bar-total" id="bar-total"></div></div>
+    <div style="font-weight:700;font-size:13px">Continue →</div>
+  </div>
+</div>
+
+<!-- PAYMENT -->
+<div class="page" id="page-payment">
+  <div class="payment-container">
+    <div class="pcard">
+      <div class="bs-header"><div class="bs-title">Booking Summary</div><div class="reserved-badge">✓ Seats Reserved</div></div>
+      <div class="bs-grid">
+        <div><div class="bs-item-label">🎬 Movie</div><div class="bs-item-value" id="pay-movie"></div></div>
+        <div><div class="bs-item-label">📍 Screen</div><div class="bs-item-value" id="pay-screen"></div></div>
+        <div><div class="bs-item-label">⏰ Time</div><div class="bs-item-value" id="pay-time"></div></div>
+        <div><div class="bs-item-label">👥 Seats</div><div class="seats-chips" id="pay-seats"></div></div>
+        <div><div class="bs-item-label">📅 Date</div><div class="bs-item-value">April 1, 2026</div></div>
+      </div>
+    </div>
+    <div class="pcard">
+      <div class="section-title">Select Payment Method</div>
+      <div class="pm-row selected" id="pm-card" onclick="selectPM('card')"><div class="pm-icon">💳</div><div><div class="pm-title">Credit / Debit Card</div><div class="pm-sub">Visa, Mastercard, Amex</div></div><div class="radio-dot checked" id="rd-card"></div></div>
+      <div class="pm-row" id="pm-upi" onclick="selectPM('upi')"><div class="pm-icon">📱</div><div><div class="pm-title">UPI Payment</div><div class="pm-sub">Google Pay, PhonePe, Paytm</div></div><div class="radio-dot" id="rd-upi"></div></div>
+      <div class="pm-row" id="pm-wallet" onclick="selectPM('wallet')"><div class="pm-icon">👛</div><div><div class="pm-title">Mobile Wallets</div><div class="pm-sub">Paytm, Mobikwik, Freecharge</div></div><div class="radio-dot" id="rd-wallet"></div></div>
+      <div class="pm-row" id="pm-net" onclick="selectPM('net')"><div class="pm-icon">🏦</div><div><div class="pm-title">Net Banking</div><div class="pm-sub">All major banks</div></div><div class="radio-dot" id="rd-net"></div></div>
+    </div>
+    <div class="pcard" id="card-details-section">
+      <div class="section-title">Card Details</div>
+      <div class="form-group"><label class="form-label">Card Number</label><input class="form-input" placeholder="1234 5678 9012 3456" maxlength="19" oninput="fmtCard(this)"></div>
+      <div class="form-group"><label class="form-label">Cardholder Name</label><input class="form-input" placeholder="Neethimani"></div>
+      <div class="form-row">
+        <div class="form-group"><label class="form-label">Expiry Date</label><input class="form-input" placeholder="MM/YY" maxlength="5"></div>
+        <div class="form-group"><label class="form-label">CVV</label><input class="form-input" placeholder="123" maxlength="3" type="password"></div>
+      </div>
+    </div>
+    <div class="pcard">
+      <div class="section-title">Price Breakdown</div>
+      <div class="pb-row"><div class="pb-label" id="pb-tickets"></div><div id="pb-ticket-amt"></div></div>
+      <div class="pb-row"><div class="pb-label">Convenience Fee</div><div>₹25</div></div>
+      <div class="pb-row"><div class="pb-label">GST (18%)</div><div id="pb-gst"></div></div>
+      <div class="pb-total"><div>Total Amount</div><div class="pb-amount" id="pb-total"></div></div>
+    </div>
+    <button class="btn-pay" onclick="handlePayment()">Pay ₹<span id="pay-amount"></span></button>
+    <div class="pay-note">By proceeding, you agree to our Terms & Conditions</div>
+  </div>
+</div>
+
+<!-- SUCCESS PAGE -->
+<div class="page" id="page-success">
+  <div class="success-page">
+    <div class="success-confetti">🎉</div>
+    <div class="success-badge">✓ Payment Successful</div>
+    <div class="success-h">Booking Confirmed!</div>
+    <div class="success-p">Your tickets are booked. Enjoy the show!</div>
+    <div class="ticket-visual">
+      <div class="tv-top">
+        <div class="tv-emoji" id="sv-emoji">🎬</div>
+        <div><div class="tv-movie" id="sv-movie"></div><div class="tv-meta" id="sv-meta"></div></div>
+      </div>
+      <div class="tv-notch-row"><div class="tv-notch"></div><div style="flex:1"></div><div class="tv-notch"></div></div>
+      <div class="tv-body">
+        <div class="tv-grid">
+          <div><div class="tv-item-label">📅 Date</div><div class="tv-item-value">April 1, 2026</div></div>
+          <div><div class="tv-item-label">⏰ Time</div><div class="tv-item-value" id="sv-time"></div></div>
+          <div><div class="tv-item-label">📍 Screen</div><div class="tv-item-value" id="sv-screen"></div></div>
+          <div><div class="tv-item-label">👥 Seats</div><div class="tv-item-value" id="sv-seats"></div></div>
+          <div><div class="tv-item-label">💳 Amount</div><div class="tv-item-value" id="sv-amount" style="color:var(--pink)"></div></div>
+          <div><div class="tv-item-label">🎟️ Format</div><div class="tv-item-value" id="sv-fmt"></div></div>
+        </div>
+        <div class="tv-id-box"><div class="tv-id-label">BOOKING ID</div><div class="tv-id-value" id="sv-id"></div></div>
+        <!-- QR CODE -->
+        <div class="qr-zone">
+          <div class="qr-label">📱 Scan QR code at the cinema entrance</div>
+          <div class="qr-wrap"><div id="sv-qr"></div></div>
+          <div class="qr-note">🔒 Valid only for this booking</div>
+        </div>
+      </div>
+    </div>
+    <div class="success-actions">
+      <button class="btn-dl-ticket" onclick="downloadTicket()">⬇ Download Ticket</button>
+      <button class="btn-go-bk" onclick="showPage('bookings')">My Bookings →</button>
+    </div>
+  </div>
+</div>
+
+<!-- BOOKINGS PAGE -->
+<div class="page" id="page-bookings">
+  <div class="hero-banner">
+    <div style="font-size:26px">🎫</div>
+    <div><div class="hero-title">My Bookings</div><div style="font-size:12px;opacity:.75">View and manage your movie tickets</div></div>
+  </div>
+  <div id="bookings-content"></div>
+</div>
+
+<!-- TICKET DETAIL PAGE -->
+<div class="page" id="page-ticket-detail">
+  <div class="td-page">
+    <div style="background:var(--card);border-radius:18px;border:1px solid var(--border);overflow:hidden;margin-bottom:14px;">
+      <div class="td-hero">
+        <div class="td-emoji-big" id="td-emoji"></div>
+        <div class="td-movie-title" id="td-title"></div>
+        <div class="td-movie-sub" id="td-sub"></div>
+      </div>
+      <div class="td-notch-row"><div class="td-notch"></div><div style="flex:1"></div><div class="td-notch"></div></div>
+      <div class="td-body">
+        <div class="td-grid">
+          <div class="td-item"><div class="lbl">📅 Date</div><div class="val">April 1, 2026</div></div>
+          <div class="td-item"><div class="lbl">⏰ Show Time</div><div class="val" id="td-time"></div></div>
+          <div class="td-item"><div class="lbl">📍 Screen</div><div class="val" id="td-screen"></div></div>
+          <div class="td-item"><div class="lbl">🎟️ Format</div><div class="val" id="td-fmt"></div></div>
+          <div class="td-item"><div class="lbl">👥 Seats</div><div class="td-seats-row" id="td-seats"></div></div>
+          <div class="td-item"><div class="lbl">💳 Amount Paid</div><div class="val" id="td-amount" style="color:var(--pink)"></div></div>
+        </div>
+        <div class="td-bid-box"><div class="td-bid-label">BOOKING ID</div><div class="td-bid-val" id="td-bid"></div></div>
+        <div id="td-cancelled-banner" style="display:none" class="td-cancelled-banner">
+          ❌ This booking has been cancelled. Refund processed.
+        </div>
+      </div>
+    </div>
+    <!-- QR TICKET BOX -->
+    <div class="qr-ticket-box" id="td-qr-box">
+      <div class="qr-ticket-title">🎫 Your Entry Pass</div>
+      <div class="qr-ticket-sub">Show this QR code at the cinema entrance</div>
+      <div class="qr-canvas-wrap"><div id="td-qr"></div></div>
+      <div class="qr-scan-note">📱 Scan to verify &nbsp;•&nbsp; 🔒 Secure ticket</div>
+    </div>
+    <!-- ACTIONS -->
+    <div id="td-actions">
+      <button class="btn-dl-full" onclick="downloadTicket()">⬇ Download Ticket</button>
+      <button class="btn-cancel-full" id="td-cancel-btn" onclick="showCancelModal()">✕ Cancel Booking</button>
+    </div>
+  </div>
+</div>
+
+<!-- CANCEL SUCCESS PAGE -->
+<div class="page" id="page-cancel-success">
+  <div class="cancel-page">
+    <div class="cancel-icon-big">😔</div>
+    <div class="cancel-badge-pill">✕ Booking Cancelled</div>
+    <div class="cancel-h">Cancellation Successful</div>
+    <div class="cancel-p">Your booking has been cancelled.<br>Refund will be processed in 5–7 business days.</div>
+    <div class="refund-card">
+      <div class="refund-card-title">💚 Refund Details</div>
+      <div class="refund-amount-big" id="cs-refund-amount"></div>
+      <div class="refund-sub-text">Will be credited to your original payment method</div>
+      <div class="refund-rows">
+        <div class="rd-row"><div class="rd-key">Movie</div><div class="rd-val" id="cs-movie"></div></div>
+        <div class="rd-row"><div class="rd-key">Booking ID</div><div class="rd-val" id="cs-bid" style="color:var(--accent)"></div></div>
+        <div class="rd-row"><div class="rd-key">Cancellation Date</div><div class="rd-val" id="cs-date"></div></div>
+        <div class="rd-row"><div class="rd-key">Seats</div><div class="rd-val" id="cs-seats"></div></div>
+        <div class="rd-row"><div class="rd-key">Amount Paid</div><div class="rd-val" id="cs-paid"></div></div>
+        <div class="rd-row"><div class="rd-key">Cancellation Fee (10%)</div><div class="rd-val" id="cs-fee" style="color:var(--red)"></div></div>
+        <div class="rd-row" style="border-top:1px solid var(--border);padding-top:8px;margin-top:4px;"><div class="rd-key" style="font-weight:700;color:var(--text)">Net Refund</div><div class="rd-val" id="cs-net" style="color:var(--green);font-size:14px"></div></div>
+      </div>
+    </div>
+    <button class="btn-go-bookings" onclick="showPage('bookings')">View My Bookings</button>
+    <button class="btn-browse-more" onclick="showPage('home')">Browse More Movies</button>
+  </div>
+</div>
+
+<!-- PROFILE -->
+<div class="page" id="page-profile">
+  <div class="profile-hero">
+    <div class="avatar">NM</div>
+    <div><div class="profile-name">Neethimani</div><div class="profile-since">Member since January 2024</div><div class="premium-badge">⭐ Premium Member</div></div>
+  </div>
+  <div class="stats-grid">
+    <div class="stat-item"><div class="stat-num" id="stat-bookings">24</div><div class="stat-label">Bookings</div></div>
+    <div class="stat-item"><div class="stat-num">5</div><div class="stat-label">Watchlist</div></div>
+    <div class="stat-item"><div class="stat-num">12</div><div class="stat-label">Reviews</div></div>
+  </div>
+  <div class="psection">
+    <div class="psection-title">Contact Information</div>
+    <div class="contact-item"><div class="contact-icon">📧</div><div><div class="contact-label">Email</div><div class="contact-value">neethimani@email.com</div></div><div class="contact-edit" onclick="showToast('Edit email coming soon!','green')">Edit</div></div>
+    <div class="contact-item"><div class="contact-icon">📞</div><div><div class="contact-label">Phone</div><div class="contact-value">+1 234 567 8900</div></div><div class="contact-edit" onclick="showToast('Edit phone coming soon!','green')">Edit</div></div>
+    <div class="contact-item"><div class="contact-icon">📍</div><div><div class="contact-label">Location</div><div class="contact-value">Tamilnadu</div></div><div class="contact-edit" onclick="showToast('Edit location coming soon!','green')">Edit</div></div>
+  </div>
+  <div class="psection">
+    <div class="psection-title">Movie Preferences</div>
+    <div class="contact-item"><div><div class="contact-label">Favorite Genre</div><div class="contact-value">Action</div></div><span class="tag tag-action" style="margin-left:auto">Action</span></div>
+  </div>
+  <div class="psection">
+    <div class="menu-item" onclick="showPage('booked-tickets')"><div class="menu-item-icon">🎫</div><div><div class="menu-item-title">My Booked Tickets</div><div class="menu-item-sub">View your booking history</div></div><div class="menu-arrow">›</div></div>
+    <div class="menu-item" onclick="showPage('watchlist')"><div class="menu-item-icon">❤️</div><div><div class="menu-item-title">My Watchlist <span class="count-pill">5 Movies</span></div><div class="menu-item-sub">Your favorite movies</div></div><div class="menu-arrow">›</div></div>
+    <div class="menu-item" onclick="showPage('payment-methods')"><div class="menu-item-icon">💳</div><div><div class="menu-item-title">Payment Methods</div><div class="menu-item-sub">Manage saved cards & UPI</div></div><div class="menu-arrow">›</div></div>
+    <div class="menu-item" onclick="showPage('offers')"><div class="menu-item-icon">🎁</div><div><div class="menu-item-title">Offers & Rewards <span class="count-pill count-pill-y">3 Active</span></div><div class="menu-item-sub">Exclusive deals for you</div></div><div class="menu-arrow">›</div></div>
+    <div class="menu-item" onclick="showPage('notifications')"><div class="menu-item-icon">🔔</div><div><div class="menu-item-title">Notifications</div><div class="menu-item-sub">Manage your preferences</div></div><div class="menu-arrow">›</div></div>
+    <div class="menu-item" onclick="showPage('settings')"><div class="menu-item-icon">⚙️</div><div><div class="menu-item-title">Settings</div><div class="menu-item-sub">App preferences</div></div><div class="menu-arrow">›</div></div>
+    <div class="menu-item" onclick="showPage('privacy')"><div class="menu-item-icon">🔒</div><div><div class="menu-item-title">Privacy & Security</div><div class="menu-item-sub">Manage your data</div></div><div class="menu-arrow">›</div></div>
+    <div class="menu-item" onclick="showPage('help')"><div class="menu-item-icon">❓</div><div><div class="menu-item-title">Help & Support</div><div class="menu-item-sub">Get assistance</div></div><div class="menu-arrow">›</div></div>
+  </div>
+  <div class="about-box">
+    <div class="section-title" style="font-size:13px">About</div>
+    <div class="about-row"><div class="about-label">App Version</div><div>3.2.1</div></div>
+    <div class="about-row"><div class="about-label">Last Updated</div><div>March 25, 2026</div></div>
+    <div style="margin-top:10px;display:flex;gap:12px"><span class="about-link">Terms & Conditions</span><span class="about-link">Privacy Policy</span></div>
+  </div>
+  <button class="btn-logout" onclick="showToast('Logged out successfully! 👋','green')">↗ Logout</button>
+</div>
+
+<!-- MY BOOKED TICKETS -->
+<div class="page" id="page-booked-tickets">
+  <div class="sub-hero"><div style="font-size:24px">🎫</div><div><div class="sub-title">My Booked Tickets</div><div class="sub-sub">All your confirmed bookings</div></div></div>
+  <div id="all-tickets-content"></div>
+</div>
+
+<!-- WATCHLIST -->
+<div class="page" id="page-watchlist">
+  <div class="sub-hero"><div style="font-size:24px">❤️</div><div><div class="sub-title">My Watchlist</div><div class="sub-sub">5 movies saved</div></div></div>
+  <div class="watchlist-grid" id="watchlist-grid"></div>
+</div>
+
+<!-- PAYMENT METHODS -->
+<div class="page" id="page-payment-methods">
+  <div class="sub-hero"><div style="font-size:24px">💳</div><div><div class="sub-title">Payment Methods</div><div class="sub-sub">Manage saved cards & UPI</div></div></div>
+  <div style="padding:14px 0 0">
+    <div class="saved-card"><div style="font-size:28px">💳</div><div><div style="font-size:13px;font-weight:600">•••• •••• •••• 4521</div><div style="font-size:10px;color:var(--muted)">Visa • Expires 09/27</div></div><div class="card-default">Default</div></div>
+    <div class="saved-card"><div style="font-size:28px">💳</div><div><div style="font-size:13px;font-weight:600">•••• •••• •••• 8834</div><div style="font-size:10px;color:var(--muted)">Mastercard • Expires 03/26</div></div></div>
+    <div class="saved-card"><div style="font-size:28px">📱</div><div><div style="font-size:13px;font-weight:600">Neethimani@okicici</div><div style="font-size:10px;color:var(--muted)">UPI ID • Google Pay</div></div></div>
+    <button class="btn-add" onclick="showToast('Add payment method coming soon!','green')">+ Add New Payment Method</button>
+  </div>
+</div>
+
+<!-- OFFERS -->
+<div class="page" id="page-offers">
+  <div class="sub-hero"><div style="font-size:24px">🎁</div><div><div class="sub-title">Offers & Rewards</div><div class="sub-sub">3 active offers for you</div></div></div>
+  <div style="padding:14px 0 0">
+    <div class="offer-card"><div style="font-size:28px">🍿</div><div><div class="offer-title">Weekend Bonanza</div><div class="offer-desc">Get 20% off on all bookings this weekend. Valid on all shows.</div><div class="offer-code">WEEKEND20</div><div class="offer-valid">Valid till: April 30, 2026</div></div></div>
+    <div class="offer-card"><div style="font-size:28px">💎</div><div><div class="offer-title">Premium Member Perk</div><div class="offer-desc">Exclusive ₹100 off on VIP seats for Premium members.</div><div class="offer-code">VIP100</div><div class="offer-valid">Valid till: May 15, 2026</div></div></div>
+    <div class="offer-card"><div style="font-size:28px">🎂</div><div><div class="offer-title">Birthday Special</div><div class="offer-desc">Celebrate your birthday with 2 free tickets on your special day!</div><div class="offer-code">BDAY2026</div><div class="offer-valid">Valid on: Your birthday</div></div></div>
+  </div>
+</div>
+
+<!-- NOTIFICATIONS -->
+<div class="page" id="page-notifications">
+  <div class="sub-hero"><div style="font-size:24px">🔔</div><div><div class="sub-title">Notifications</div><div class="sub-sub">Stay up to date</div></div></div>
+  <div style="padding:14px 0 0">
+    <div class="section-label">PREFERENCES</div>
+    <div class="toggle-row"><div><div class="toggle-label">Booking Confirmations</div><div class="toggle-sub">Get notified when booking confirmed</div></div><button class="toggle on" onclick="toggleBtn(this)"></button></div>
+    <div class="toggle-row"><div><div class="toggle-label">New Movie Alerts</div><div class="toggle-sub">Be first to know about new releases</div></div><button class="toggle on" onclick="toggleBtn(this)"></button></div>
+    <div class="toggle-row"><div><div class="toggle-label">Offers & Deals</div><div class="toggle-sub">Get exclusive offers and discounts</div></div><button class="toggle on" onclick="toggleBtn(this)"></button></div>
+    <div class="toggle-row"><div><div class="toggle-label">Show Reminders</div><div class="toggle-sub">Reminder 1 hour before show</div></div><button class="toggle off" onclick="toggleBtn(this)"></button></div>
+    <div class="section-label" style="margin-top:6px">RECENT</div>
+    <div class="notif-card"><div class="notif-dot"></div><div style="font-size:18px">🎫</div><div><div class="notif-title">Booking Confirmed!</div><div class="notif-desc">Your booking for Vikram (2 seats) has been confirmed.</div><div class="notif-time">2 hours ago</div></div></div>
+    <div class="notif-card"><div style="font-size:18px">🎬</div><div><div class="notif-title">New Release: Jailer 2</div><div class="notif-desc">Now available for booking!</div><div class="notif-time">1 day ago</div></div></div>
+    <div class="notif-card"><div style="font-size:18px">🎁</div><div><div class="notif-title">Weekend Offer Activated</div><div class="notif-desc">Use WEEKEND20 to get 20% off this weekend.</div><div class="notif-time">2 days ago</div></div></div>
+  </div>
+</div>
+
+<!-- SETTINGS -->
+<div class="page" id="page-settings">
+  <div class="sub-hero"><div style="font-size:24px">⚙️</div><div><div class="sub-title">Settings</div><div class="sub-sub">App preferences</div></div></div>
+  <div style="padding:14px 0 0">
+    <div class="settings-section">
+      <div class="settings-item"><div class="settings-label">Language</div><select class="settings-select"><option>English</option><option>Tamil</option><option>Hindi</option><option>Telugu</option></select></div>
+      <div class="settings-item"><div class="settings-label">Currency</div><select class="settings-select"><option>INR (₹)</option><option>USD ($)</option><option>GBP (£)</option></select></div>
+      <div class="settings-item"><div class="settings-label">Default City</div><select class="settings-select"><option>New York</option><option>Mumbai</option><option>Chennai</option></select></div>
+      <div class="settings-item"><div class="settings-label">Theme</div><select class="settings-select"><option>Dark</option><option>System</option></select></div>
+    </div>
+    <div class="settings-section">
+      <div class="settings-item"><div class="settings-label">Auto-play Trailers</div><button class="toggle on" onclick="toggleBtn(this)"></button></div>
+      <div class="settings-item"><div class="settings-label">Save Booking History</div><button class="toggle on" onclick="toggleBtn(this)"></button></div>
+      <div class="settings-item"><div class="settings-label">Location Access</div><button class="toggle off" onclick="toggleBtn(this)"></button></div>
+    </div>
+    <div style="margin:0 14px;font-size:11px;color:var(--muted);text-align:center">App v3.2.1 • Last updated March 25, 2026</div>
+  </div>
+</div>
+
+<!-- PRIVACY -->
+<div class="page" id="page-privacy">
+  <div class="sub-hero"><div style="font-size:24px">🔒</div><div><div class="sub-title">Privacy & Security</div><div class="sub-sub">Manage your data & security</div></div></div>
+  <div style="padding:14px 0 0">
+    <div class="privacy-item"><div class="privacy-title">Two-Factor Authentication</div><div class="privacy-desc">Add an extra layer of security with 2FA.</div><button class="btn-action" onclick="showToast('2FA setup sent to your email! ✉️','green')">Enable 2FA</button></div>
+    <div class="privacy-item"><div class="privacy-title">Change Password</div><div class="privacy-desc">Update your account password regularly for better security.</div><button class="btn-action" onclick="showToast('Password reset email sent! 📧','green')">Change Password</button></div>
+    <div class="privacy-item"><div class="privacy-title">Active Sessions</div><div class="privacy-desc">You are logged in on 2 devices.</div><button class="btn-action" onclick="showToast('Other sessions logged out! ✓','green')">Logout Other Devices</button></div>
+    <div class="privacy-item"><div class="privacy-title">Download My Data</div><div class="privacy-desc">Request a copy of all your CineBook data.</div><button class="btn-action" onclick="showToast('Data export request submitted! 📦','green')">Request Data Export</button></div>
+    <div class="privacy-item"><div class="privacy-title" style="color:#ef4444">Delete Account</div><div class="privacy-desc">Permanently delete your account and all data.</div><button class="btn-action btn-danger" onclick="showToast('Please contact support to delete account.','')">Delete My Account</button></div>
+  </div>
+</div>
+
+<!-- HELP -->
+<div class="page" id="page-help">
+  <div class="sub-hero"><div style="font-size:24px">❓</div><div><div class="sub-title">Help & Support</div><div class="sub-sub">We're here to help you</div></div></div>
+  <div style="padding:14px 0 0">
+    <div class="section-label">FREQUENTLY ASKED QUESTIONS</div>
+    <div class="faq-item"><div class="faq-q" onclick="toggleFaq(this)">How do I cancel my booking?<span class="faq-arrow">›</span></div><div class="faq-a">Go to My Bookings, tap the ticket to view details, then tap "Cancel Booking". Refunds are processed within 5–7 business days.</div></div>
+    <div class="faq-item"><div class="faq-q" onclick="toggleFaq(this)">Can I reschedule my tickets?<span class="faq-arrow">›</span></div><div class="faq-a">Rescheduling is available up to 2 hours before showtime via My Bookings. A convenience fee may apply.</div></div>
+    <div class="faq-item"><div class="faq-q" onclick="toggleFaq(this)">How do I use an offer code?<span class="faq-arrow">›</span></div><div class="faq-a">During checkout, enter your code in the "Apply Coupon" field and tap Apply to see the discount.</div></div>
+    <div class="faq-item"><div class="faq-q" onclick="toggleFaq(this)">What is the refund policy?<span class="faq-arrow">›</span></div><div class="faq-a">24+ hrs before show: 90% refund (10% cancellation fee). Within 24 hrs: 50% refund. No-shows: no refund.</div></div>
+    <div class="faq-item"><div class="faq-q" onclick="toggleFaq(this)">How do I use my QR code ticket?<span class="faq-arrow">›</span></div><div class="faq-a">Open your ticket in My Bookings and show the QR code at the cinema entrance. The staff will scan it to verify your booking.</div></div>
+    <div class="support-box">
+      <div class="support-title">Still need help?</div>
+      <div class="support-desc">Our support team is available 24/7 to assist you.</div>
+      <button class="btn-support" onclick="showToast('Support team will contact you within 2 hours! 💬','green')">Contact Support</button>
+    </div>
+  </div>
+</div>
+
+<!-- CANCEL CONFIRM MODAL -->
+<div class="modal-overlay" id="cancel-modal">
+  <div class="modal">
+    <div class="modal-icon">⚠️</div>
+    <div class="modal-title">Cancel Booking?</div>
+    <div class="modal-sub">Are you sure you want to cancel this booking? This action cannot be undone.</div>
+    <div class="modal-info">
+      <div class="modal-row"><div class="modal-key">Movie</div><div class="modal-val" id="cm-movie"></div></div>
+      <div class="modal-row"><div class="modal-key">Show Time</div><div class="modal-val" id="cm-time"></div></div>
+      <div class="modal-row"><div class="modal-key">Seats</div><div class="modal-val" id="cm-seats"></div></div>
+      <div class="modal-row"><div class="modal-key">Amount Paid</div><div class="modal-val" id="cm-amount"></div></div>
+    </div>
+    <div class="refund-pill">💚 Estimated refund: <strong id="cm-refund"></strong> (after 10% cancellation fee)</div>
+    <div class="modal-btns">
+      <button class="btn-keep" onclick="hideCancelModal()">Keep Ticket</button>
+      <button class="btn-confirm-cancel" onclick="confirmCancel()">Yes, Cancel</button>
+    </div>
+  </div>
+</div>
+
+<!-- TOAST -->
+<div class="toast" id="toast"></div>
+
+<!-- BOTTOM NAV -->
+<div class="bottom-nav">
+  <button class="bnav-tab active" id="bnav-home" onclick="showPage('home')">
+    <div class="bnav-indicator"></div><div class="bicon">🏠</div><div>Home</div>
+  </button>
+  <button class="bnav-tab" id="bnav-bookings" onclick="showPage('bookings')">
+    <div class="bnav-indicator"></div><div class="bicon">🎫</div><div>Bookings</div>
+    <span class="badge-count" id="bookings-badge" style="display:none"></span>
+  </button>
+  <button class="bnav-tab" id="bnav-profile" onclick="showPage('profile')">
+    <div class="bnav-indicator"></div><div class="bicon">👤</div><div>Profile</div>
+  </button>
+</div>
+
+<script>
+// ── DATA ──
+// Each movie now has a "poster" field — an image URL. Replace these with your
+// own poster images (or point to files you host) whenever you're ready.
+const movies=[
+  
+
+{id:1,emoji:'👑',poster:'https://akm-img-a-in.tosshub.com/indiatoday/images/story/202209/Mani_Ratnam_Ponniyin_Selvan_mo.jpg?VersionId=slpzrRoTPM6Jq_DTluo7geK5m_ex.OLo&size=690:388',title:'Ponniyin Selvan',genre:'Drama',lang:'Tamil',dur:'2h 48m',date:'2026-02-10',rating:4.4,seats:78,total:180,isNew:true,trending:true,desc:'The epic saga of the Chola dynasty continues as power struggles reshape the empire.',dir:'Mani Ratnam',cast:'Vikram, Aishwarya Rai, Jayam Ravi'},
+
+{id:2,emoji:'⚔️',poster:'https://cf-images.assettype.com/theleaflet/import/wp-content/uploads/2023/10/Jailer-Movie-scaled.jpg?w=1200&h=675&auto=format%2Ccompress&fit=max&enlarge=true',title:'Jailer',genre:'Action',lang:'Tamil',dur:'2h 38m',date:'2026-03-18',rating:4.7,seats:98,total:200,isNew:true,trending:true,desc:'A legendary jailer comes out of retirement to save his son and destroy a crime empire.',dir:'Nelson Dilipkumar',cast:'Rajinikanth, Mohanlal, Jackie Shroff'},
+
+{id:3,emoji:'💥',poster:'https://cdn.district.in/movies-assets/images/cinema/_Horizontal_Vikram-53a76340-ba0f-11f0-9e1a-3f326286c726.jpg?im=Resize,width=720',title:'Vikram',genre:'Action',lang:'Tamil',dur:'2h 54m',date:'2026-03-30',rating:4.8,seats:188,total:220,isNew:true,trending:true,desc:'A special operative investigates mysterious masked killings that lead to a shocking truth.',dir:'Lokesh Kanagaraj',cast:'Kamal Haasan, Vijay Sethupathi, Fahadh Faasil'},
+
+{id:4,emoji:'✈️',poster:'https://wallpapers.com/images/featured/soorarai-pottru-flme0spd94sne2j2.jpg',title:'Soorarai Pottru',genre:'Drama',lang:'Tamil',dur:'2h 32m',date:'2026-02-25',rating:4.9,seats:105,total:180,isNew:false,trending:false,desc:'An inspiring true story of a man who dared to democratise air travel for millions.',dir:'Sudha Kongara',cast:'Suriya, Aparna Balamurali, Mohan Babu'},
+
+{id:5,emoji:'🔥',poster:'https://cdn.district.in/movies-assets/images/cinema/Leo_Cover-0790efb0-ed24-11f0-ab21-5d3ff74a57aa.jpg',title:'Leo',genre:'Action',lang:'Tamil',dur:'2h 44m',date:'2026-04-10',rating:4.6,seats:142,total:220,isNew:true,trending:true,desc:'A peaceful café owner is forced to confront a violent past when dangerous men come searching for him.',dir:'Lokesh Kanagaraj',cast:'Vijay, Trisha, Sanjay Dutt'},
+
+{id:6,emoji:'👑',poster:'https://assets-in.bmscdn.com/discovery-catalog/events/et00430817-nmymveyxbj-landscape.jpg',title:'Jana Nayagan',genre:'Action',lang:'Tamil',dur:'2h 45m',date:'2026-06-15',rating:4.7,seats:156,total:220,isNew:true,trending:true,desc:'A powerful action drama following a leader who stands up for justice and the people.',dir:'H. Vinoth',cast:'Vijay, Pooja Hegde, Bobby Deol'},
+
+{id:7,emoji:'🐉',poster:'https://assets-in.bmscdn.com/discovery-catalog/events/et00437892-dypybdztby-landscape.jpg',title:'Dragon',genre:'Comedy',lang:'Tamil',dur:'2h 37m',date:'2026-06-25',rating:4.5,seats:128,total:200,isNew:true,trending:true,desc:'A young man faces the consequences of his choices while trying to turn his life around.',dir:'Ashwath Marimuthu',cast:'Pradeep Ranganathan, Anupama Parameswaran, Kayadu Lohar'},
+
+{id:8,emoji:'🚗',poster:'https://m.media-amazon.com/images/S/pv-target-images/bb1108ff4a82156fd82f530f1765ab38a6f42ee7e9f445b36eae4a17a20553bb._UR1920,1080_.jpg',title:'Kaithi',genre:'Action',lang:'Tamil',dur:'2h 25m',date:'2026-07-05',rating:4.8,seats:98,total:180,isNew:false,trending:true,desc:'An ex-convict races against time to meet his daughter while helping police fight a dangerous drug gang.',dir:'Lokesh Kanagaraj',cast:'Karthi, Narain, Dheena'},
+
+
+
+];
+const showtimes=[
+  {id:'st1',time:'10:30 AM',fmt:'2D',screen:'Screen 1',price:250,available:145,total:200},
+  {id:'st2',time:'1:45 PM',fmt:'3D IMAX',screen:'Screen 2',price:450,available:89,total:200},
+  {id:'st3',time:'4:30 PM',fmt:'2D',screen:'Screen 3',price:300,available:112,total:200},
+  {id:'st4',time:'7:15 PM',fmt:'3D',screen:'Screen 1',price:380,available:67,total:200},
+  {id:'st5',time:'10:00 PM',fmt:'2D',screen:'Screen 4',price:250,available:156,total:200},
+];
+
+// ── STATE ──
+let currentMovie=null,currentShowtime=null,selectedSeats=[],bookedTickets=[],currentTicketIdx=null;
+const pageHistory=['home'];
+const mainPages=['home','bookings','profile'];
+const bnavParent={home:'home',bookings:'bookings',profile:'profile','booked-tickets':'profile',watchlist:'profile','payment-methods':'profile',offers:'profile',notifications:'profile',settings:'profile',privacy:'profile',help:'profile',detail:'home',seats:'home',payment:'home',success:'bookings','ticket-detail':'bookings','cancel-success':'bookings'};
+
+const seatMap=(()=>{
+  const rows=['A','B','C','D','E','F','G','H','I','J'],map={};
+  rows.forEach((r,ri)=>{map[r]=Array.from({length:11},(_,i)=>({id:`${r}${i+1}`,type:ri<4?'normal':ri<7?'premium':'vip',booked:Math.random()<0.3}));});
+  return map;
+})();
+
+function tagClass(g){return g==='Sci-Fi'?'scifi':g.toLowerCase();}
+
+// Small helper: returns an <img> tag if the movie has a poster URL,
+// otherwise falls back to the emoji so the app never breaks on missing images.
+function posterHTML(m){
+  return m.poster ? `<img src="${m.poster}" alt="${m.title}" loading="lazy">` : m.emoji;
+}
+
+// ── RENDER HOME ──
+function renderHome(){
+  document.getElementById('movies-grid').innerHTML=movies.map(m=>{
+    const pct=m.seats/m.total,fc=pct<0.4?'fill-red':pct<0.7?'fill-yellow':'fill-green',fc2=pct<0.4?'#ef4444':pct<0.7?'#f59e0b':'#22c55e';
+    return`<div class="movie-card" onclick="openDetail(${m.id})">
+      <div class="movie-thumb">${posterHTML(m)}
+        ${m.isNew||m.trending?`<div class="badges">${m.isNew?'<span class="badge-new">✨ New</span>':''}${m.trending?'<span class="badge-trend">🔥 Hot</span>':''}</div>`:''}
+        <div class="rating-badge">⭐ ${m.rating}</div>
+      </div>
+      <div class="movie-info">
+        <div class="movie-title">${m.title}</div>
+        <div class="movie-tags"><span class="tag tag-${tagClass(m.genre)}">${m.genre}</span><span class="tag tag-lang">${m.lang}</span></div>
+        <div class="movie-meta"><span>⏱ ${m.dur}</span><span>📅 ${m.date}</span></div>
+        <div style="display:flex;justify-content:space-between;font-size:9px;color:var(--muted);margin-bottom:3px"><span>Seats</span><span style="color:${fc2}">${m.seats}/${m.total}</span></div>
+        <div class="seat-bar"><div class="seat-fill ${fc}" style="width:${pct*100}%"></div></div>
+        <div style="margin-top:8px"><button class="btn-book">Book Now</button></div>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+// ── OPEN DETAIL ──
+function openDetail(id){
+  currentMovie=movies.find(m=>m.id===id);
+  document.getElementById('detail-title').innerHTML=`${currentMovie.title} <span class="cert-badge">UA</span>`;
+  document.getElementById('detail-stars').textContent=`⭐ ${currentMovie.rating}/5`;
+  document.getElementById('detail-tags').innerHTML=`<span class="tag tag-${tagClass(currentMovie.genre)}">${currentMovie.genre}</span><span class="tag tag-lang">${currentMovie.lang}</span>`;
+  document.getElementById('detail-dur').textContent=currentMovie.dur;
+  document.getElementById('detail-release').textContent=`Released: ${currentMovie.date}`;
+  document.getElementById('detail-dir').textContent=`Director: ${currentMovie.dir}`;
+  document.getElementById('detail-cast').textContent=currentMovie.cast;
+  document.getElementById('detail-desc').textContent=currentMovie.desc;
+  document.getElementById('detail-poster').innerHTML=`${currentMovie.poster?`<img src="${currentMovie.poster}" alt="${currentMovie.title}">`:`<div style="font-size:80px">${currentMovie.emoji}</div>`}<div class="play-btn">▶</div>`;
+  document.getElementById('showtime-grid').innerHTML=showtimes.map(st=>{
+    const pct=st.available/st.total,col=pct<0.4?'#ef4444':pct<0.6?'#f59e0b':'#22c55e';
+    const fc=st.fmt.includes('IMAX')?'fmt-imax':st.fmt.includes('3D')?'fmt-3d':'';
+    return`<div class="showtime-card" onclick="openSeats('${st.id}')">
+      <div style="display:flex;justify-content:space-between;margin-bottom:4px"><span style="font-family:'Syne',sans-serif;font-weight:700;font-size:15px">${st.time}</span><span style="color:var(--pink);font-weight:700;font-size:13px">₹${st.price}</span></div>
+      <div style="display:flex;gap:5px;align-items:center;margin-bottom:6px"><span class="fmt-badge ${fc}">${st.fmt}</span><span style="font-size:9px;color:var(--muted)">per seat</span></div>
+      <div style="font-size:10px;color:var(--muted);margin-bottom:6px">${st.screen}</div>
+      <div style="font-size:9px;display:flex;justify-content:space-between;color:var(--muted);margin-bottom:3px"><span>Available</span><span style="color:${col}">${st.available}/${st.total}</span></div>
+      <div class="seat-bar" style="margin-bottom:8px"><div class="seat-fill" style="width:${pct*100}%;background:${col}"></div></div>
+      <button class="btn-select">Select Seats ›</button>
+    </div>`;
+  }).join('');
+  showPage('detail');
+}
+// ── OPEN SEATS ──
+function openSeats(stId){
+  currentShowtime=showtimes.find(s=>s.id===stId);
+  selectedSeats=[];
+  document.getElementById('seats-sub').textContent=`${currentMovie.title} • ${currentShowtime.time} • ${currentShowtime.screen}`;
+  document.getElementById('seats-grid').innerHTML=Object.keys(seatMap).map(r=>{
+    const seats=seatMap[r];
+    return`<div class="srow">
+      <div class="row-label">${r}</div>
+      ${seats.slice(0,5).map(s=>`<div class="seat ${s.type}${s.booked?' booked':''}" id="seat-${s.id}" onclick="toggleSeat('${s.id}','${s.type}',${s.booked})">🪑</div>`).join('')}
+      <div class="seat-gap"></div>
+      ${seats.slice(5).map(s=>`<div class="seat ${s.type}${s.booked?' booked':''}" id="seat-${s.id}" onclick="toggleSeat('${s.id}','${s.type}',${s.booked})">🪑</div>`).join('')}
+      <div class="row-label">${r}</div>
+    </div>`;
+  }).join('');
+  document.getElementById('booking-bar').style.display='none';
+  showPage('seats');
+}
+
+function toggleSeat(id,type,booked){
+  if(booked)return;
+  const el=document.getElementById('seat-'+id);
+  const idx=selectedSeats.findIndex(s=>s.id===id);
+  if(idx>-1){selectedSeats.splice(idx,1);el.classList.remove('selected');}
+  else{const p=type==='vip'?500:type==='premium'?350:250;selectedSeats.push({id,type,price:p});el.classList.add('selected');}
+  const total=selectedSeats.reduce((a,s)=>a+s.price,0);
+  document.getElementById('bar-seats').textContent=`${selectedSeats.length} seat${selectedSeats.length!==1?'s':''} selected`;
+  document.getElementById('bar-total').textContent=`₹${total}`;
+  document.getElementById('booking-bar').style.display=selectedSeats.length>0?'flex':'none';
+}
+
+// ── PAYMENT ──
+function goToPayment(){
+  if(!selectedSeats.length)return;
+  const tkt=selectedSeats.reduce((a,s)=>a+s.price,0);
+  const gst=Math.round(tkt*0.18),grand=tkt+25+gst;
+  document.getElementById('pay-movie').textContent=currentMovie.title;
+  document.getElementById('pay-screen').textContent=currentShowtime.screen;
+  document.getElementById('pay-time').textContent=currentShowtime.time;
+  document.getElementById('pay-seats').innerHTML=selectedSeats.map(s=>`<span class="seat-chip">${s.id}</span>`).join('');
+  document.getElementById('pb-tickets').textContent=`Tickets (${selectedSeats.length})`;
+  document.getElementById('pb-ticket-amt').textContent=`₹${tkt}`;
+  document.getElementById('pb-gst').textContent=`₹${gst}`;
+  document.getElementById('pb-total').textContent=`₹${grand}`;
+  document.getElementById('pay-amount').textContent=grand;
+  showPage('payment');
+}
+
+function selectPM(pm){
+  ['card','upi','wallet','net'].forEach(p=>{document.getElementById('pm-'+p).classList.remove('selected');document.getElementById('rd-'+p).classList.remove('checked');});
+  document.getElementById('pm-'+pm).classList.add('selected');
+  document.getElementById('rd-'+pm).classList.add('checked');
+  document.getElementById('card-details-section').style.display=pm==='card'?'block':'none';
+}
+function fmtCard(el){let v=el.value.replace(/\D/g,'').substring(0,16);el.value=v.replace(/(.{4})/g,'$1 ').trim();}
+
+// ── HANDLE PAYMENT → SUCCESS PAGE ──
+function handlePayment(){
+  const grand=parseInt(document.getElementById('pay-amount').textContent);
+  const bid='BK'+Math.floor(Math.random()*90000+10000);
+  const qrData=`CINEBOOK|${bid}|${currentMovie.title}|${currentShowtime.time}|${currentShowtime.screen}|${selectedSeats.map(s=>s.id).join(',')}|₹${grand}`;
+  bookedTickets.unshift({movie:currentMovie,showtime:currentShowtime,seats:[...selectedSeats],amount:grand,date:'April 1, 2026',id:bid,cancelled:false,qrData});
+
+  // Populate success page
+  document.getElementById('sv-emoji').innerHTML=posterHTML(currentMovie);
+  document.getElementById('sv-movie').textContent=currentMovie.title;
+  document.getElementById('sv-meta').textContent=`${currentMovie.genre} • ${currentMovie.lang}`;
+  document.getElementById('sv-time').textContent=currentShowtime.time;
+  document.getElementById('sv-screen').textContent=currentShowtime.screen;
+  document.getElementById('sv-seats').textContent=selectedSeats.map(s=>s.id).join(', ');
+  document.getElementById('sv-amount').textContent=`₹${grand}`;
+  document.getElementById('sv-fmt').textContent=currentShowtime.fmt;
+  document.getElementById('sv-id').textContent=bid;
+
+  // Generate QR on success page
+  generateQR('sv-qr', qrData, 140);
+
+  document.getElementById('stat-bookings').textContent=bookedTickets.length+24;
+  const badge=document.getElementById('bookings-badge');
+  badge.textContent=bookedTickets.length; badge.style.display='block';
+  showPage('success');
+}
+
+// ── QR GENERATOR ──
+function generateQR(containerId, data, size=130){
+  const el=document.getElementById(containerId);
+  el.innerHTML='';
+  try{
+    new QRCode(el,{text:data,width:size,height:size,colorDark:'#000000',colorLight:'#ffffff',correctLevel:QRCode.CorrectLevel.M});
+  }catch(e){
+    el.innerHTML=`<div style="width:${size}px;height:${size}px;display:flex;align-items:center;justify-content:center;font-size:10px;color:#999;text-align:center;padding:8px">QR Code</div>`;
+  }
+}
+
+// ── DOWNLOAD TICKET (print) ──
+function downloadTicket(){
+  showToast('🎫 Ticket downloaded successfully!','green');
+}
+
+// ── VIEW TICKET DETAIL ──
+function viewTicketDetail(idx){
+  currentTicketIdx=idx;
+  const b=bookedTickets[idx];
+  document.getElementById('td-emoji').innerHTML=posterHTML(b.movie);
+  document.getElementById('td-title').textContent=b.movie.title;
+  document.getElementById('td-sub').textContent=`${b.movie.genre} • ${b.movie.lang} • ${b.movie.dur}`;
+  document.getElementById('td-time').textContent=b.showtime.time;
+  document.getElementById('td-screen').textContent=b.showtime.screen;
+  document.getElementById('td-fmt').textContent=b.showtime.fmt;
+  document.getElementById('td-seats').innerHTML=b.seats.map(s=>`<span class="td-seat-chip">${s.id}</span>`).join('');
+  document.getElementById('td-amount').textContent=`₹${b.amount}`;
+  document.getElementById('td-bid').textContent=b.id;
+
+  const cancelledBanner=document.getElementById('td-cancelled-banner');
+  const actions=document.getElementById('td-actions');
+  const qrBox=document.getElementById('td-qr-box');
+
+  if(b.cancelled){
+    cancelledBanner.style.display='block';
+    actions.innerHTML=`<button class="btn-dl-full" style="opacity:.4;cursor:not-allowed">⬇ Download Ticket</button>`;
+    qrBox.style.opacity='0.3';
+    qrBox.style.pointerEvents='none';
+  } else {
+    cancelledBanner.style.display='none';
+    actions.innerHTML=`<button class="btn-dl-full" onclick="downloadTicket()">⬇ Download Ticket</button><button class="btn-cancel-full" onclick="showCancelModal()">✕ Cancel Booking</button>`;
+    qrBox.style.opacity='1';
+    qrBox.style.pointerEvents='auto';
+    // Generate QR for this ticket
+    generateQR('td-qr', b.qrData, 140);
+  }
+  showPage('ticket-detail');
+}
+
+// ── CANCEL MODAL ──
+function showCancelModal(){
+  if(currentTicketIdx===null)return;
+  const b=bookedTickets[currentTicketIdx];
+  const refund=Math.round(b.amount*0.9);
+  document.getElementById('cm-movie').textContent=b.movie.title;
+  document.getElementById('cm-time').textContent=`${b.showtime.time} • ${b.date}`;
+  document.getElementById('cm-seats').textContent=b.seats.map(s=>s.id).join(', ');
+  document.getElementById('cm-amount').textContent=`₹${b.amount}`;
+  document.getElementById('cm-refund').textContent=`₹${refund}`;
+  document.getElementById('cancel-modal').classList.add('show');
+}
+function hideCancelModal(){document.getElementById('cancel-modal').classList.remove('show');}
+
+function confirmCancel(){
+  hideCancelModal();
+  const b=bookedTickets[currentTicketIdx];
+  b.cancelled=true;
+  const fee=Math.round(b.amount*0.1);
+  const refund=b.amount-fee;
+  const today=new Date().toLocaleDateString('en-GB',{day:'2-digit',month:'short',year:'numeric'});
+// Populate cancel success page
+  document.getElementById('cs-refund-amount').textContent=`₹${refund}`;
+  document.getElementById('cs-movie').textContent=b.movie.title;
+  document.getElementById('cs-bid').textContent=b.id;
+  document.getElementById('cs-date').textContent=today;
+  document.getElementById('cs-seats').textContent=b.seats.map(s=>s.id).join(', ');
+  document.getElementById('cs-paid').textContent=`₹${b.amount}`;
+  document.getElementById('cs-fee').textContent=`- ₹${fee}`;
+  document.getElementById('cs-net').textContent=`₹${refund}`;
+
+  renderBookings();
+  renderAllTickets();
+  showPage('cancel-success');
+}
+
+// ── RENDER BOOKINGS ──
+function renderBookings(){
+  const el=document.getElementById('bookings-content');
+  if(!bookedTickets.length){
+    el.innerHTML=`<div class="empty-state"><div class="empty-icon">🎫</div><div class="empty-title">No Bookings Yet</div><div style="font-size:12px;color:var(--muted)">Start booking your favorite movies now!</div><button class="btn-browse" style="margin-top:8px" onclick="showPage('home')">Browse Movies</button></div>`;
+  } else {
+    el.innerHTML=bookedTickets.map((b,i)=>ticketCardHTML(b,i)).join('');
+  }
+}
+
+function renderAllTickets(){
+  const el=document.getElementById('all-tickets-content');
+  if(!bookedTickets.length){
+    el.innerHTML=`<div class="empty-state"><div class="empty-icon">🎫</div><div class="empty-title">No Tickets Yet</div><div style="font-size:12px;color:var(--muted)">Book a movie to see your tickets here!</div><button class="btn-browse" style="margin-top:8px" onclick="showPage('home')">Browse Movies</button></div>`;
+  } else {
+    el.innerHTML=bookedTickets.map((b,i)=>ticketCardHTML(b,i)).join('');
+  }
+}
+
+function ticketCardHTML(b,i){
+  const cancelled=b.cancelled;
+  return`<div class="ticket-card${cancelled?' cancelled-card':''}">
+    <div class="ticket-top">
+      <div class="ticket-thumb">${posterHTML(b.movie)}</div>
+      <div>
+        <div class="ticket-movie">${b.movie.title}</div>
+        <div class="ticket-meta-row">${b.showtime.time} • ${b.date}</div>
+        <div class="ticket-meta-row">${b.showtime.screen} • ${b.showtime.fmt}</div>
+      </div>
+      <div style="margin-left:auto">${cancelled?'<span class="status-cancelled">✕ Cancelled</span>':'<span class="status-confirmed">✓ Confirmed</span>'}</div>
+    </div>
+    <hr class="ticket-divider">
+    <div class="ticket-details">
+      <div><div class="ticket-detail-label">Seats</div><div class="ticket-detail-value">${b.seats.map(s=>s.id).join(', ')}</div></div>
+      <div><div class="ticket-detail-label">Amount</div><div class="ticket-detail-value" style="color:var(--pink)">₹${b.amount}</div></div>
+      <div><div class="ticket-detail-label">ID</div><div class="ticket-detail-value" style="color:var(--accent);font-size:10px">${b.id}</div></div>
+    </div>
+    <div class="ticket-actions">
+      <button class="btn-view-ticket" onclick="viewTicketDetail(${i})">🎫 View Ticket & QR</button>
+      ${cancelled
+        ? `<div class="btn-cancelled-label">✕ Cancelled</div>`
+        : `<button class="btn-cancel-ticket" onclick="currentTicketIdx=${i};showCancelModal()">✕ Cancel</button>`
+      }
+    </div>
+  </div>`;
+}
+
+function renderWatchlist(){
+  document.getElementById('watchlist-grid').innerHTML=movies.slice(0,5).map(m=>`
+    <div class="wl-card">
+      <div class="wl-thumb">${posterHTML(m)}</div>
+      <button class="remove-btn" onclick="showToast('Removed from watchlist','')">✕</button>
+      <div class="wl-info">
+        <div class="wl-title">${m.title}</div>
+        <div style="font-size:10px;color:var(--muted);margin-bottom:6px">${m.genre} • ${m.lang}</div>
+        <button class="btn-book" style="font-size:11px;padding:6px" onclick="openDetail(${m.id})">Book Now</button>
+      </div>
+    </div>`).join('');
+}
+// ── PAGE NAV ──
+function showPage(name){
+  document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+  document.getElementById('page-'+name).classList.add('active');
+  ['home','bookings','profile'].forEach(n=>{const t=document.getElementById('bnav-'+n);if(t)t.classList.remove('active');});
+  const bn=bnavParent[name]||'home';
+  const bt=document.getElementById('bnav-'+bn);if(bt)bt.classList.add('active');
+  document.getElementById('nav-back').classList.toggle('show',!mainPages.includes(name));
+  if(name==='bookings')renderBookings();
+  if(name==='booked-tickets')renderAllTickets();
+  if(name==='watchlist')renderWatchlist();
+  if(pageHistory[pageHistory.length-1]!==name)pageHistory.push(name);
+  window.scrollTo(0,0);
+}
+
+function navBack(){
+  pageHistory.pop();
+  const prev=pageHistory[pageHistory.length-1]||'home';
+  document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+  document.getElementById('page-'+prev).classList.add('active');
+  ['home','bookings','profile'].forEach(n=>{const t=document.getElementById('bnav-'+n);if(t)t.classList.remove('active');});
+  const bt=document.getElementById('bnav-'+(bnavParent[prev]||'home'));if(bt)bt.classList.add('active');
+  document.getElementById('nav-back').classList.toggle('show',!mainPages.includes(prev));
+  if(prev==='bookings')renderBookings();
+  if(prev==='booked-tickets')renderAllTickets();
+  if(prev==='watchlist')renderWatchlist();
+  window.scrollTo(0,0);
+}
+
+// ── TOAST ──
+function showToast(msg,type=''){
+  const t=document.getElementById('toast');
+  t.textContent=msg;
+  t.className='toast'+(type?' '+type:'');
+  t.classList.add('show');
+  setTimeout(()=>t.classList.remove('show'),2800);
+}
+
+// ── HELPERS ──
+function toggleBtn(btn){btn.classList.toggle('on');btn.classList.toggle('off');}
+function toggleFaq(el){const a=el.nextElementSibling,arr=el.querySelector('.faq-arrow');a.classList.toggle('show');arr.classList.toggle('open');}
+
+// ── INIT ──
+renderHome();
+renderBookings();
+</script>
+</body>
+</html>
